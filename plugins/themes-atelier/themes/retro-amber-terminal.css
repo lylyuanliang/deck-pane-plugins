@@ -1,0 +1,118 @@
+/* 复古琥珀 · 终端极客：深炭黑硬件面板、细微 CRT 扫描纹理与暖琥珀磷光 */
+
+[data-hit-region="card"] {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgb(245 158 11 / 0.028) 0px,
+      rgb(245 158 11 / 0.028) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(
+      180deg,
+      rgb(245 158 11 / 0.08) 0%,
+      transparent 28%
+    );
+  box-shadow:
+    0 16px 36px rgb(0 0 0 / 0.58),
+    0 0 0 1px rgb(245 158 11 / 0.1),
+    inset 0 1px 0 rgb(251 191 36 / 0.28);
+}
+
+[data-hit-region="card"]:hover {
+  box-shadow:
+    0 18px 40px rgb(0 0 0 / 0.66),
+    0 0 16px rgb(245 158 11 / 0.14),
+    inset 0 1px 0 rgb(251 191 36 / 0.38);
+}
+
+[data-hit-region="card"] > header {
+  border-bottom: 1px dashed rgb(245 158 11 / 0.24);
+}
+
+[data-hit-region="card"] > header h2,
+[data-hit-region="card"] > header h3,
+.td-metro-badge,
+.td-metro-entry-badge {
+  font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+  letter-spacing: 0.03em;
+}
+
+:root[data-td-scheme="dark"] .td-metro-tile,
+:root[data-td-scheme="dark"] .td-metro-entry,
+:root[data-td-scheme="dark"] .td-surface-row {
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 rgb(251 191 36 / 0.12),
+    0 2px 6px rgb(0 0 0 / 0.36);
+}
+
+:root[data-td-scheme="dark"] .td-metro-tile:hover,
+:root[data-td-scheme="dark"] .td-metro-entry:hover,
+:root[data-td-scheme="dark"] .td-surface-row:hover {
+  border-color: rgb(245 158 11 / 0.62);
+  box-shadow:
+    inset 0 1px 0 rgb(251 191 36 / 0.24),
+    0 4px 14px rgb(0 0 0 / 0.44),
+    0 0 10px rgb(245 158 11 / 0.15);
+}
+
+:root[data-td-scheme="dark"] .td-metro-tile[data-selected="true"],
+:root[data-td-scheme="dark"] .td-metro-entry[data-selected="true"] {
+  border-color: rgb(251 191 36 / 0.78);
+  box-shadow:
+    inset 0 0 0 1px rgb(245 158 11 / 0.32),
+    0 0 12px rgb(245 158 11 / 0.2);
+}
+
+:root[data-td-scheme="dark"] .td-metro-icon-plate,
+:root[data-td-scheme="dark"] .td-metro-icon-glyph,
+:root[data-td-scheme="dark"] .td-metro-entry-icon {
+  border-radius: 5px;
+}
+
+.td-metro-pivot-tab,
+.td-surface-tab {
+  border-radius: 5px;
+}
+
+:root[data-td-scheme="dark"] .td-metro-pivot-tab[data-active="true"],
+:root[data-td-scheme="dark"] .td-surface-tab[data-active="true"] {
+  background: #f59e0b;
+  border-color: #fbbf24;
+  color: #17130d;
+  font-weight: 700;
+  box-shadow: 0 3px 12px rgb(245 158 11 / 0.32);
+}
+
+:root[data-td-scheme="dark"] .td-surface-tab[data-active="true"] .td-tab-count {
+  background-color: rgb(23 19 13 / 0.2);
+  color: #17130d;
+}
+
+.td-switch {
+  border-radius: 4px;
+}
+
+.td-switch::after {
+  border-radius: 3px;
+}
+
+.td-switch:checked {
+  background: #f59e0b;
+  border-color: #fbbf24;
+}
+
+* {
+  scrollbar-color: rgb(245 158 11 / 0.38) transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgb(245 158 11 / 0.32);
+  border-radius: 2px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgb(251 191 36 / 0.62);
+}

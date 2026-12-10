@@ -1,0 +1,36 @@
+{
+  "apiVersion": "1.0",
+  "id": "custom.atelier-themes",
+  "name": "质感美学主题集",
+  "version": "1.0.0",
+  "author": "Deck Pane",
+  "permissions": [],
+  "contributes": {
+    "themes": [
+      {
+        "id": "warm-sage-paper",
+        "name": "暖纸奶油 · 鼠尾草森系",
+        "tokens": "themes/warm-sage-paper.json",
+        "css": "themes/warm-sage-paper.css"
+      },
+      {
+        "id": "midnight-aurora",
+        "name": "深海午夜 · 极光暗色",
+        "tokens": "themes/midnight-aurora.json",
+        "css": "themes/midnight-aurora.css"
+      },
+      {
+        "id": "cyber-neon-carbon",
+        "name": "赛博霓虹 · 微光暗黑",
+        "tokens": "themes/cyber-neon-carbon.json",
+        "css": "themes/cyber-neon-carbon.css"
+      },
+      {
+        "id": "retro-amber-terminal",
+        "name": "复古琥珀 · 终端极客",
+        "tokens": "themes/retro-amber-terminal.json",
+        "css": "themes/retro-amber-terminal.css"
+      }
+    ]
+  }
+}

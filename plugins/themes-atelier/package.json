@@ -1,0 +1,22 @@
+{
+  "name": "@deckpane/themes-atelier",
+  "version": "1.0.0",
+  "description": "四套质感主题：暖纸奶油、深海午夜、赛博霓虹、复古琥珀终端",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "deckpane-plugin",
+    "theme"
+  ],
+  "files": [
+    "manifest.json",
+    "themes",
+    "icon.png",
+    "DETAIL.md",
+    "screenshots"
+  ],
+  "scripts": {
+    "build": "node -e \"console.log('主题包无需构建')\"",
+    "prepublishOnly": "npm run build"
+  }
+}

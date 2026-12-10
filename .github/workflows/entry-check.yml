@@ -1,0 +1,55 @@
+name: 收录校验
+
+on:
+  pull_request:
+    paths:
+      - 'entries/**'
+      - 'plugins/**'
+      - 'scripts/**'
+      - 'index/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: entry-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 离线校验条目格式
+        run: node scripts/check-entries.mjs
+
+      - name: 联网校验包（maintainers / manifest / tarball / 体积）
+        # 联网校验会真的下载 tarball：既能确认装得上，也能确认 integrity 对得上
+        run: node scripts/check-entries.mjs --network
+        env:
+          DECKPANE_REGISTRY: https://registry.npmjs.org
+
+      - name: 检查是否手工改了索引
+        run: |
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^index/index\.json$'; then
+            echo "::warning file=index/index.json::索引由每日 Action 生成，投稿 PR 不需要改它（请在本地跑 npm run index）"
+          fi
+
+      - name: 汇总结果
+        if: failure()
+        run: |
+          echo "### 收录校验未通过" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "按上面日志里的 ✗ 逐条修改。常见原因：" >> $GITHUB_STEP_SUMMARY
+          echo "- \`npmMaintainer\` 与 registry 的 maintainers 不符" >> $GITHUB_STEP_SUMMARY
+          echo "- 包刚发布，registry 里只有占位的 \`0.0.0-stage\`，tarball 下不下来" >> $GITHUB_STEP_SUMMARY
+          echo "- 包内 manifest.json 没通过宿主校验，或声明了 dependencies" >> $GITHUB_STEP_SUMMARY

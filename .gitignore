@@ -1,0 +1,13 @@
+node_modules/
+package-lock.json
+
+# 插件构建产物：发布时由 prepublishOnly 构建，不提交
+plugins/*/dist/
+plugins/*/*.tgz
+
+# 索引生成时的临时文件
+index/.cache/
+*.tmp
+*.log
+
+.DS_Store

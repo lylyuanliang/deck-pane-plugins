@@ -1,0 +1,240 @@
+// 由 entries/ + npm registry 生成 index/index.json 与 PLUGINS.md
+//
+// 用法：
+//   node scripts/generate-index.mjs            # 联网，重建索引
+//   node scripts/generate-index.mjs --offline  # 不联网，沿用上次索引里的版本信息（调试/CI 对比用）
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { CATEGORIES, LIMITS } from './lib/catalog.mjs';
+import { loadEntries, validateEntry } from './lib/entries.mjs';
+import { validateManifest } from './lib/manifest.mjs';
+import {
+  compareVersions,
+  downloadTarball,
+  fetchPackumentResilient,
+  parseVersion,
+  readPackage,
+  readTarGz,
+  verifyIntegrity,
+} from './lib/registry.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OFFLINE = process.argv.includes('--offline');
+// 默认对「发布不满 24 小时」的版本按兵不动；维护者自己首发时可用 --allow-fresh 立刻收录。
+// 每日 Action 不带这个参数，保证第三方的新版本始终有 24 小时观察期。
+const ALLOW_FRESH = process.argv.includes('--allow-fresh');
+const OUT_INDEX = path.join(ROOT, 'index', 'index.json');
+const OUT_LIST = path.join(ROOT, 'PLUGINS.md');
+
+const previous = readJson(OUT_INDEX) ?? { plugins: [] };
+
+function readJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/** 挑出所有「已批准 + 满 24 小时 + 策略允许」的版本，按 SemVer 降序 */
+function selectVersions(entry, packument) {
+  const now = Date.now();
+  const candidates = Object.keys(packument.versions || {})
+    .filter((version) => {
+      if (!parseVersion(version)) return false;
+      if (compareVersions(version, entry.approvedFrom) < 0) return false;
+      const publishedAt = Date.parse(packument.time?.[version] ?? '');
+      const timeUnknown = !Number.isFinite(publishedAt);
+      // 拿不到发布时间（abbr 降级）时按“刚发布”处理：只有 --allow-fresh 才收录
+      if (timeUnknown && !ALLOW_FRESH) return false;
+      if (!timeUnknown && !ALLOW_FRESH && now - publishedAt < LIMITS.publishDelayMs) return false;
+      if (packument.versions[version].deprecated) return false;
+      return true;
+    })
+    .sort((a, b) => compareVersions(b, a));
+
+  // updatePolicy 只约束「自动收录新版本」；已收录过的版本不再回退
+  const known = new Set((previous.plugins.find((p) => p.name === entry.name)?.versions ?? []).map((v) => v.version));
+  return candidates.filter((version) => {
+    if (known.has(version)) return true;
+    const change = bumpTypeAgainstBaseline(entry.approvedFrom, version);
+    if (entry.updatePolicy === 'manual') return false;
+    if (entry.updatePolicy === 'auto-patch') return change === 'patch';
+    if (entry.updatePolicy === 'auto-minor') return change === 'patch' || change === 'minor';
+    return false;
+  });
+}
+
+function bumpTypeAgainstBaseline(baseline, version) {
+  const a = parseVersion(baseline);
+  const b = parseVersion(version);
+  if (!a || !b) return 'unknown';
+  if (b.major !== a.major) return 'major';
+  if (b.minor !== a.minor) return 'minor';
+  return 'patch';
+}
+
+async function buildPlugin(entry, previousPlugin) {
+  const versions = [];
+  let manifestSummary = null;
+  let probes = 0;
+  let hostRequires = entry.hostRequires ?? '*';
+
+  if (OFFLINE) {
+    const cached = previousPlugin?.versions ?? [];
+    versions.push(...cached);
+    manifestSummary = previousPlugin?.pluginId
+      ? {
+          id: previousPlugin.pluginId,
+          apiVersion: previousPlugin.apiVersion,
+          permissions: previousPlugin.permissions ?? [],
+          contributes: previousPlugin.contributes ?? { themes: 0, cardTypes: 0 },
+        }
+      : null;
+  } else {
+    const packument = await fetchPackumentResilient(entry.name);
+    const maintainers = (packument.maintainers || []).map((m) => m.name);
+    if (!maintainers.includes(entry.npmMaintainer)) {
+      throw new Error(`registry maintainers 不含 ${entry.npmMaintainer}（当前：${maintainers.join(', ') || '空'}）`);
+    }
+
+    for (const version of selectVersions(entry, packument)) {
+      const dist = packument.versions[version].dist ?? {};
+      if (!dist.tarball || !dist.integrity) continue;
+
+      const record = {
+        version,
+        publishedAt: Number.isFinite(Date.parse(packument.time?.[version] ?? '')) ? new Date(Date.parse(packument.time[version])).toISOString() : null,
+        integrity: dist.integrity,
+        tarball: dist.tarball,
+        deprecated: Boolean(packument.versions[version].deprecated),
+      };
+
+      // 只对前几个版本下载 tarball 读 manifest，避免每天跑出几十次下载
+      if (probes < LIMITS.maxVersionProbes) {
+        probes += 1;
+        try {
+          const buf = await downloadTarball(dist.tarball);
+          verifyIntegrity(buf, dist.integrity);
+          const pkg = readPackage(readTarGz(buf));
+          const result = validateManifest(pkg.manifest);
+          if (result.errors.length) {
+            console.warn(`跳过 ${entry.name}@${version}：manifest 不合法（${result.errors[0]}）`);
+            continue;
+          }
+          record.permissions = result.summary.permissions;
+          record.pluginId = result.summary.id;
+          if (!manifestSummary) manifestSummary = result.summary;
+        } catch (error) {
+          console.warn(`跳过 ${entry.name}@${version}：${error.message}`);
+          continue;
+        }
+      }
+
+      versions.push(record);
+    }
+  }
+
+  if (!manufacturable(entry, versions, manifestSummary)) return null;
+
+  const defaultVersion = versions[0]?.version ?? null;
+
+  return {
+    name: entry.name,
+    pluginId: manifestSummary?.id ?? previousPlugin?.pluginId ?? null,
+    title: entry.title,
+    description: entry.description,
+    author: entry.author ?? entry.npmMaintainer,
+    maintainer: entry.npmMaintainer,
+    repository: entry.repository,
+    license: entry.license,
+    category: entry.category,
+    keywords: entry.keywords,
+    icon: 'icon.png',
+    screenshots: Array.isArray(entry.screenshots) ? entry.screenshots : [],
+    apiVersion: manifestSummary?.apiVersion ?? previousPlugin?.apiVersion ?? '1.0',
+    permissions: manifestSummary?.permissions ?? previousPlugin?.permissions ?? [],
+    contributes: manifestSummary?.contributes ?? previousPlugin?.contributes ?? { themes: 0, cardTypes: 0 },
+    hostRequires,
+    defaultVersion,
+    versions,
+    yanked: entry.yanked === true,
+    yankedReason: entry.yanked === true ? entry.yankedReason : undefined,
+  };
+}
+
+function manufacturable(entry, versions, summary) {
+  if (entry.yanked === true) return true;
+  if (!versions.length) {
+    console.warn(`跳过 ${entry.name}：没有可收录的版本（检查 approvedFrom / updatePolicy / 发布时间是否满 24 小时）`);
+    return false;
+  }
+  if (!summary) {
+    console.warn(`跳过 ${entry.name}：拿不到包内 manifest 摘要`);
+    return false;
+  }
+  return true;
+}
+
+async function main() {
+  const plugins = [];
+  for (const { file, entry, parseError } of loadEntries(ROOT)) {
+    if (parseError) {
+      console.warn(`跳过 ${file}：JSON 解析失败`);
+      continue;
+    }
+    const previousPlugin = previous.plugins.find((p) => p.name === entry.name);
+    try {
+      const built = await buildPlugin(entry, previousPlugin);
+      if (built) plugins.push(built);
+    } catch (error) {
+      console.warn(`跳过 ${entry.name}：${error.message}`);
+    }
+  }
+
+  plugins.sort((a, b) => a.name.localeCompare(b.name));
+
+  const index = {
+    format: 1,
+    generatedAt: new Date().toISOString(),
+    generator: 'deck-pane-plugins',
+    categories: CATEGORIES,
+    plugins,
+  };
+
+  fs.mkdirSync(path.dirname(OUT_INDEX), { recursive: true });
+  fs.writeFileSync(OUT_INDEX, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
+  fs.writeFileSync(OUT_LIST, renderPluginList(plugins), 'utf8');
+
+  console.log(`索引已生成：${plugins.length} 个插件 → index/index.json、PLUGINS.md`);
+  if (OFFLINE) console.log('（--offline：版本信息沿用上一次索引，未访问 registry）');
+}
+
+/** 生成人看的插件一览，README 里引用它 */
+function renderPluginList(plugins) {
+  const head = [
+    '# 插件一览',
+    '',
+    '> 本文件由 `npm run index` 生成，请勿手改。市场索引见 [index/index.json](index/index.json)。',
+    '',
+  ];
+  if (!plugins.length) {
+    return [...head, '（暂无收录插件）', ''].join('\n');
+  }
+
+  const lines = ['| 插件 | 分类 | 版本 | 说明 | npm 包 |', '| :--- | :--- | :--- | :--- | :--- |'];
+  for (const plugin of plugins) {
+    const category = CATEGORIES.find((c) => c.id === plugin.category)?.title.zh ?? plugin.category;
+    const status = plugin.yanked ? '（已下架）' : '';
+    const desc = String(plugin.description?.zh ?? '').replace(/\|/g, '\\|');
+    lines.push(
+      `| ${plugin.title?.zh ?? plugin.name}${status} | ${category} | ${plugin.defaultVersion ?? '-'} | ${desc} | \`${plugin.name}\` |`,
+    );
+  }
+  return [...head, ...lines, ''].join('\n');
+}
+
+await main();

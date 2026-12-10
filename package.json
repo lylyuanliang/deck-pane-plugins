@@ -1,0 +1,21 @@
+{
+  "name": "deck-pane-plugins",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Deck Pane 官方插件源码与插件市场索引",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "plugins/*"
+  ],
+  "scripts": {
+    "check": "node scripts/check-entries.mjs",
+    "index": "node scripts/generate-index.mjs",
+    "index:offline": "node scripts/generate-index.mjs --offline",
+    "new": "node scripts/new-plugin.mjs",
+    "publish:changed": "node scripts/publish-changed.mjs"
+  }
+}

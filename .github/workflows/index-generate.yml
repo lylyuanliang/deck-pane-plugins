@@ -1,0 +1,68 @@
+name: 生成并发布索引
+
+on:
+  schedule:
+    # 每天 03:17 UTC（北京 11:17）：追新版本、重建索引
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'entries/**'
+      - 'plugins/**'
+      - 'scripts/**'
+      - 'index/**'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: index-generate
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 重建索引
+        run: node scripts/generate-index.mjs
+
+      - name: 提交索引变化
+        run: |
+          git config user.name 'deck-pane-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add index/index.json PLUGINS.md
+          if git diff --cached --quiet; then
+            echo "索引没有变化"
+          else
+            git commit -m "chore(index): 重新生成索引"
+            git push
+          fi
+
+      - name: 打包 Pages 产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: index
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

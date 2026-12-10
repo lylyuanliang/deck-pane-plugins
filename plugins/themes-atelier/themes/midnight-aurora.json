@@ -1,0 +1,19 @@
+{
+  "--td-card-bg": "rgba(13, 24, 42, 0.78)",
+  "--td-card-border": "rgba(94, 234, 212, 0.24)",
+  "--td-card-radius": "16px",
+  "--td-text-primary": "#e6f2ff",
+  "--td-text-muted": "#8ba7c7",
+  "--td-item-bg": "rgba(30, 52, 82, 0.46)",
+  "--td-accent": "#2dd4bf",
+  "--td-avatar-1": "#60a5fa",
+  "--td-avatar-2": "#f59e8b",
+  "--td-avatar-3": "#2dd4bf",
+  "--td-avatar-4": "#a78bfa",
+  "--td-avatar-5": "#f472b6",
+  "--td-avatar-6": "#94a3b8",
+  "--td-danger": "#fb7185",
+  "--td-success": "#34d399",
+  "--td-scrim-rgb": "186 230 253",
+  "--td-scrim-base-alpha": "0.1"
+}

@@ -1,0 +1,77 @@
+/* 暖纸奶油 · 鼠尾草森系：柔和手账纸感、温润暖影与低饱和自然微光 */
+
+[data-hit-region="card"] {
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 253 248 / 0.44) 0%,
+    rgb(255 252 246 / 0.08) 48%,
+    rgb(168 150 122 / 0.08) 100%
+  );
+  box-shadow:
+    0 14px 32px rgb(76 62 42 / 0.13),
+    0 2px 6px rgb(76 62 42 / 0.06),
+    inset 0 1px 0 rgb(255 254 250 / 0.78);
+}
+
+[data-hit-region="card"]:hover {
+  box-shadow:
+    0 16px 36px rgb(76 62 42 / 0.16),
+    0 2px 8px rgb(77 124 102 / 0.08),
+    inset 0 1px 0 rgb(255 254 250 / 0.86);
+}
+
+[data-hit-region="card"] > header {
+  border-bottom: 1px solid rgb(138 122 98 / 0.12);
+}
+
+.td-metro-tile,
+.td-metro-entry {
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 254 250 / 0.65),
+    0 1px 3px rgb(76 62 42 / 0.06);
+}
+
+.td-metro-tile:hover,
+.td-metro-entry:hover,
+.td-surface-row:hover {
+  box-shadow:
+    inset 0 1px 0 rgb(255 254 250 / 0.78),
+    0 6px 16px rgb(76 62 42 / 0.1);
+}
+
+.td-metro-icon-plate {
+  background: rgb(255 253 247 / 0.92);
+  border-color: rgb(138 122 98 / 0.14);
+  box-shadow: 0 1px 3px rgb(76 62 42 / 0.09);
+}
+
+.td-metro-pivot-tab,
+.td-surface-tab {
+  border-radius: 10px;
+}
+
+.td-metro-pivot-tab[data-active="true"],
+.td-surface-tab[data-active="true"] {
+  background: linear-gradient(135deg, #568a71 0%, #45715c 100%);
+  border-color: #45715c;
+  color: #fdfbf7;
+  box-shadow: 0 3px 10px rgb(77 124 102 / 0.28);
+}
+
+.td-switch:checked {
+  background: #4d7c66;
+  border-color: #426b58;
+}
+
+* {
+  scrollbar-color: rgb(146 132 110 / 0.38) transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgb(146 132 110 / 0.34);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgb(77 124 102 / 0.56);
+}
