@@ -46,12 +46,17 @@ function selectVersions(entry, packument) {
     .filter((version) => {
       if (!parseVersion(version)) return false;
       if (compareVersions(version, entry.approvedFrom) < 0) return false;
+      if (packument.versions[version].deprecated) return false;
+
+      // 人工审定的起点版本（approvedFrom）豁免 24 小时门槛：
+      // 24 小时是给「后续自动收录的新版本」留观察期，首发本身已经过人工审核。
+      if (version === entry.approvedFrom) return true;
+
       const publishedAt = Date.parse(packument.time?.[version] ?? '');
       const timeUnknown = !Number.isFinite(publishedAt);
       // 拿不到发布时间（abbr 降级）时按“刚发布”处理：只有 --allow-fresh 才收录
       if (timeUnknown && !ALLOW_FRESH) return false;
       if (!timeUnknown && !ALLOW_FRESH && now - publishedAt < LIMITS.publishDelayMs) return false;
-      if (packument.versions[version].deprecated) return false;
       return true;
     })
     .sort((a, b) => compareVersions(b, a));
@@ -204,6 +209,12 @@ async function main() {
     categories: CATEGORIES,
     plugins,
   };
+
+  // 内容没变就不动 generatedAt：否则每日 Action 会天天制造一个只改时间戳的提交
+  const sameAsBefore =
+    Boolean(previous.generatedAt) &&
+    JSON.stringify({ ...index, generatedAt: null }) === JSON.stringify({ ...previous, generatedAt: null });
+  if (sameAsBefore) index.generatedAt = previous.generatedAt;
 
   fs.mkdirSync(path.dirname(OUT_INDEX), { recursive: true });
   fs.writeFileSync(OUT_INDEX, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
