@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CATEGORIES, LIMITS } from './lib/catalog.mjs';
+import { CAPABILITY_IDS, LIMITS, TAG_VOCABULARY } from './lib/catalog.mjs';
 import { loadEntries, validateEntry } from './lib/entries.mjs';
 import { validateManifest } from './lib/manifest.mjs';
 import {
@@ -156,10 +156,11 @@ async function buildPlugin(entry, previousPlugin) {
     maintainer: entry.npmMaintainer,
     repository: entry.repository,
     license: entry.license,
-    category: entry.category,
+    tags: entry.tags,
     keywords: entry.keywords,
     icon: 'icon.png',
     screenshots: Array.isArray(entry.screenshots) ? entry.screenshots : [],
+    capabilities: capabilitiesOf(manifestSummary ?? previousPlugin),
     apiVersion: manifestSummary?.apiVersion ?? previousPlugin?.apiVersion ?? '1.0',
     permissions: manifestSummary?.permissions ?? previousPlugin?.permissions ?? [],
     contributes: manifestSummary?.contributes ?? previousPlugin?.contributes ?? { themes: 0, cardTypes: 0 },
@@ -169,6 +170,19 @@ async function buildPlugin(entry, previousPlugin) {
     yanked: entry.yanked === true,
     yankedReason: entry.yanked === true ? entry.yankedReason : undefined,
   };
+}
+
+/**
+ * 能力由 contributes 推导，作者无法自述：
+ * 只有 themes → theme；只有 cardTypes → card；两者都有 → 两个都返回。
+ */
+function capabilitiesOf(summary) {
+  if (!summary?.contributes) return [];
+  const { themes = 0, cardTypes = 0 } = summary.contributes;
+  const caps = [];
+  if (themes > 0 && CAPABILITY_IDS.includes('theme')) caps.push('theme');
+  if (cardTypes > 0 && CAPABILITY_IDS.includes('card')) caps.push('card');
+  return caps;
 }
 
 function manufacturable(entry, versions, summary) {
@@ -206,7 +220,7 @@ async function main() {
     format: 1,
     generatedAt: new Date().toISOString(),
     generator: 'deck-pane-plugins',
-    categories: CATEGORIES,
+    tags: TAG_VOCABULARY,
     plugins,
   };
 
@@ -236,13 +250,14 @@ function renderPluginList(plugins) {
     return [...head, '（暂无收录插件）', ''].join('\n');
   }
 
-  const lines = ['| 插件 | 分类 | 版本 | 说明 | npm 包 |', '| :--- | :--- | :--- | :--- | :--- |'];
+  const lines = ['| 插件 | 能力 | 标签 | 版本 | 说明 | npm 包 |', '| :--- | :--- | :--- | :--- | :--- | :--- |'];
   for (const plugin of plugins) {
-    const category = CATEGORIES.find((c) => c.id === plugin.category)?.title.zh ?? plugin.category;
     const status = plugin.yanked ? '（已下架）' : '';
     const desc = String(plugin.description?.zh ?? '').replace(/\|/g, '\\|');
+    const caps = (plugin.capabilities ?? []).join(' / ') || '-';
+    const tags = (plugin.tags ?? []).join('、') || '-';
     lines.push(
-      `| ${plugin.title?.zh ?? plugin.name}${status} | ${category} | ${plugin.defaultVersion ?? '-'} | ${desc} | \`${plugin.name}\` |`,
+      `| ${plugin.title?.zh ?? plugin.name}${status} | ${caps} | ${tags} | ${plugin.defaultVersion ?? '-'} | ${desc} | \`${plugin.name}\` |`,
     );
   }
   return [...head, ...lines, ''].join('\n');

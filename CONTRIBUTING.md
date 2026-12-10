@@ -18,7 +18,7 @@ Deck Pane 的插件市场只收录**已经在本仓库 `entries/` 里登记过�
     "zh": "一句话说明它解决什么问题，以句号结尾。",
     "en": "One line about what it does, ending with a period."
   },
-  "category": "ui",
+  "tags": ["ui", "minimal"],
   "keywords": ["clock", "desktop"],
   "license": "MIT",
   "approvedFrom": "1.0.0",
@@ -32,13 +32,13 @@ Deck Pane 的插件市场只收录**已经在本仓库 `entries/` 里登记过�
 | `npmMaintainer` | 作者 | 你的 npm 用户名；CI 会去 registry 比对 `maintainers`，对不上直接拒 |
 | `repository` | 作者 | **可读源码**的仓库地址；卡片插件只发打包产物无法人审，没有源码仓库的投稿不收（纯主题包可以例外） |
 | `title` / `description` | 作者 | `zh` 与 `en` **都必须填**，单行、不堆形容词。搜索只认这些字段，缺一个就有一半用户搜不到你 |
-| `category` | 作者 | 见下方取值表 |
+| `tags` | 作者 | 1~5 个标签，词表内优先（见下方）；不重复、不含空格 |
 | `keywords` | 作者 | 2~6 个英文小写词，用于搜索加权 |
 | `license` | 作者 | SPDX 标识，如 `MIT` |
 | `approvedFrom` | 维护者 | 从哪个版本起审过；低于它的历史版本即使存在于 npm 也不给装 |
 | `updatePolicy` | 维护者 | `auto-patch`（默认）/ `auto-minor` / `manual` |
 
-`category` 取值：`theme` `ui` `usage` `tools` `notify` `docs` `dev` `fun`。
+标签词表：`theme` `ui` `usage` `tools` `notify` `docs` `dev` `fun` `dark` `light` `minimal` `chinese` `offline`。词表外的自由词可以提，但会转人工确认。
 
 ## 自动检查（CI 直接红叉）
 
@@ -53,7 +53,7 @@ Deck Pane 的插件市场只收录**已经在本仓库 `entries/` 里登记过�
 ## 人工检查（维护者读代码）
 
 1. 描述是否属实——写了几个主题、几个卡片，就得真有这么多；写了命令或 API，就得真存在。
-2. 分类是否贴切（贴错不会被打回，我会直接改）。
+2. 标签是否贴切（贴错不会被打回，我会直接改）。
 3. 是否与已有条目重复；重复时保留维护得更好的那个。
 4. 源码里是否有混淆代码、凭据外传、异常行为。
 5. 卡片插件必须自测过**桌面态与抽屉态**各一遍，卡片能新建、能删除。

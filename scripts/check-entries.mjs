@@ -109,7 +109,9 @@ async function main() {
       errors.push(`${file}: JSON 解析失败 —— ${parseError}`);
       continue;
     }
-    for (const message of validateEntry(entry, filePath)) errors.push(`${file}: ${message}`);
+    const checked = validateEntry(entry, filePath);
+    for (const message of checked.errors) errors.push(`${file}: ${message}`);
+    for (const message of checked.warnings) warnings.push(`${file}: ${message}`);
 
     if (seen.has(entry.name)) {
       errors.push(`${file}: 包名与 ${seen.get(entry.name)} 重复`);

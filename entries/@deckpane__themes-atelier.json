@@ -7,7 +7,7 @@
     "zh": "四套质感主题：暖纸奶油、深海午夜、赛博霓虹、复古琥珀终端。",
     "en": "Four textural themes: warm sage paper, midnight aurora, cyber neon and retro amber terminal."
   },
-  "category": "theme",
+  "tags": ["theme", "dark", "minimal"],
   "keywords": ["theme", "frosted", "dark", "warm"],
   "license": "MIT",
   "author": "Deck Pane",

@@ -87,7 +87,7 @@ npm publish -w @deckpane/card-clock --access public
     "zh": "桌面放一只会呼吸的时钟，点一下切换 12/24 小时制。",
     "en": "A minimal clock that breathes; click to switch 12/24-hour time."
   },
-  "category": "ui",
+  "tags": ["ui", "minimal"],
   "keywords": ["clock", "desktop"],
   "license": "MIT",
   "approvedFrom": "1.0.0",

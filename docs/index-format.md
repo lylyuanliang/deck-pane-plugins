@@ -10,7 +10,7 @@
   "format": 1,
   "generatedAt": "2026-12-10T08:00:00.000Z",
   "generator": "deck-pane-plugins",
-  "categories": [
+  "tags": [
     { "id": "theme", "title": { "zh": "主题与外观", "en": "Themes" } }
   ],
   "plugins": []
@@ -21,7 +21,7 @@
 | :--- | :--- | :--- |
 | `format` | `1` | 格式版本。不认识的字段客户端必须忽略，`format` 变大时旧客户端应拒绝解析并提示升级 |
 | `generatedAt` | ISO 时间 | 生成时间。客户端用它显示「索引更新于」 |
-| `categories` | 数组 | 分类枚举与本地化标题，客户端据此渲染筛选条 |
+| `tags` | 数组 | 标签受控词表与本地化标题，客户端据此渲染标签筛选（词表外标签原样展示） |
 | `plugins` | 数组 | 已收录插件，见下 |
 
 ## plugins[] 条目
@@ -35,7 +35,8 @@
   "author": "lylyuanliang",
   "repository": "https://github.com/lylyuanliang/deck-pane-plugins/tree/main/plugins/card-clock",
   "license": "MIT",
-  "category": "ui",
+  "capabilities": ["card"],
+  "tags": ["ui", "minimal"],
   "keywords": ["clock"],
   "icon": "icon.png",
   "screenshots": ["screenshots/1.png"],
@@ -63,6 +64,8 @@
 | `name` | npm 包名，安装入口 |
 | `pluginId` | 包内 `manifest.json` 的 `id`。**宿主用它做唯一键**：已安装、启用开关、升级、卸载都按它走，不是按包名 |
 | `title` / `description` | 本地化展示文案，来自 `entries/` |
+| `capabilities` | **能力**，由宿主从包内 `contributes` 推导（`theme` / `card`），作者不能自述。决定装完去哪、是否进沙箱、卸载影响面 |
+| `tags` | **标签**，作者填写、维护者可改，1~5 个。只用于搜索与筛选，不参与任何路由判断 |
 | `icon` / `screenshots` | **包内相对路径**。客户端按 `<CDN>/<name>@<version>/<path>` 取（默认 jsDelivr，失败回退 npmmirror 的文件服务），不依赖我们托管图片 |
 | `apiVersion` | 包内清单的协议版本 |
 | `permissions` | 该插件声明的权限**并集**，用于安装前提示 |

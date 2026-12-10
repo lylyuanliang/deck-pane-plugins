@@ -2,7 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { CATEGORY_IDS, UPDATE_POLICIES } from './catalog.mjs';
+import { LIMITS, TAG_IDS, UPDATE_POLICIES } from './catalog.mjs';
 import { parseVersion } from './registry.mjs';
 
 /** 文件名（不含扩展名）由包名派生：@scope/name → @scope__name */
@@ -19,9 +19,13 @@ export function isSingleLine(value) {
   return typeof value === 'string' && value.trim().length > 0 && !/[\r\n]/.test(value.trim());
 }
 
-/** 校验单条收录条目，返回错误数组（空数组表示通过） */
+/**
+ * 校验单条收录条目。
+ * 返回 { errors, warnings }：errors 直接红叉；warnings 需要人工看一眼（例如词表外的标签）。
+ */
 export function validateEntry(entry, file) {
   const errors = [];
+  const warnings = [];
 
   if (!isValidPackageName(entry.name)) {
     errors.push(`name 不是合法 npm 包名：${JSON.stringify(entry.name)}`);
@@ -44,11 +48,33 @@ export function validateEntry(entry, file) {
       errors.push(`description.${lang} 必须是非空单行文本（搜索只认这些字段，缺一半就有一半用户搜不到）`);
     }
   }
-  if (!CATEGORY_IDS.includes(entry.category)) {
-    errors.push(`category 必须是其中之一：${CATEGORY_IDS.join(', ')}`);
+  // 标签：1~5 个，不重复。词表外的自由词允许，但会提醒人工确认
+  if (!Array.isArray(entry.tags) || entry.tags.length < 1 || entry.tags.length > LIMITS.maxTags) {
+    errors.push(`tags 需要 1~${LIMITS.maxTags} 个（例如 ["theme","dark"]）`);
+  } else {
+    const seen = new Set();
+    for (const tag of entry.tags) {
+      if (typeof tag !== 'string' || !tag.trim()) {
+        errors.push('tags 只能是非空字符串');
+        continue;
+      }
+      if (tag.length > LIMITS.maxTagLength) {
+        errors.push(`标签 ${tag} 超过 ${LIMITS.maxTagLength} 个字符`);
+      }
+      if (/\s/.test(tag.trim())) {
+        errors.push(`标签 ${tag} 不能包含空格（多个词拆成多个标签）`);
+      }
+      if (seen.has(tag)) {
+        errors.push(`标签 ${tag} 重复`);
+      }
+      seen.add(tag);
+      if (!TAG_IDS.includes(tag)) {
+        warnings.push(`标签 ${tag} 不在受控词表内，需要人工确认（词表：${TAG_IDS.join(', ')}）`);
+      }
+    }
   }
   if (!Array.isArray(entry.keywords) || entry.keywords.length < 2 || entry.keywords.length > 6) {
-    errors.push('keywords 需要 2~6 个词');
+    errors.push('keywords 需要 2~6 个词（只参与搜索加权，不展示）');
   } else if (entry.keywords.some((k) => typeof k !== 'string' || k !== k.toLowerCase() || /\s/.test(k))) {
     errors.push('keywords 只能是小写英文词，不含空格');
   }
@@ -68,7 +94,7 @@ export function validateEntry(entry, file) {
     errors.push('下架必须写 yankedReason，用户要知道为什么装不了');
   }
 
-  return errors;
+  return { errors, warnings };
 }
 
 /** 读取 entries/ 下所有条目（下划线开头的示例文件会被跳过） */

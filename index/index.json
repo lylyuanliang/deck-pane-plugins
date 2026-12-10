@@ -1,8 +1,8 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-10T08:43:26.814Z",
+  "generatedAt": "2026-12-10T09:15:34.066Z",
   "generator": "deck-pane-plugins",
-  "categories": [
+  "tags": [
     {
       "id": "theme",
       "title": {
@@ -58,6 +58,41 @@
         "zh": "趣味",
         "en": "Fun"
       }
+    },
+    {
+      "id": "dark",
+      "title": {
+        "zh": "暗色",
+        "en": "Dark"
+      }
+    },
+    {
+      "id": "light",
+      "title": {
+        "zh": "浅色",
+        "en": "Light"
+      }
+    },
+    {
+      "id": "minimal",
+      "title": {
+        "zh": "极简",
+        "en": "Minimal"
+      }
+    },
+    {
+      "id": "chinese",
+      "title": {
+        "zh": "中文优先",
+        "en": "Chinese-first"
+      }
+    },
+    {
+      "id": "offline",
+      "title": {
+        "zh": "离线可用",
+        "en": "Offline"
+      }
     }
   ],
   "plugins": [
@@ -76,7 +111,11 @@
       "maintainer": "lylyuanliang",
       "repository": "https://github.com/lylyuanliang/deck-pane-plugins/tree/main/plugins/themes-atelier",
       "license": "MIT",
-      "category": "theme",
+      "tags": [
+        "theme",
+        "dark",
+        "minimal"
+      ],
       "keywords": [
         "theme",
         "frosted",
@@ -85,6 +124,9 @@
       ],
       "icon": "icon.png",
       "screenshots": [],
+      "capabilities": [
+        "theme"
+      ],
       "apiVersion": "1.0",
       "permissions": [],
       "contributes": {
