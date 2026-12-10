@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-10T08:39:20.601Z",
+  "generatedAt": "2026-12-10T08:41:54.699Z",
   "generator": "deck-pane-plugins",
   "categories": [
     {
@@ -60,51 +60,5 @@
       }
     }
   ],
-  "plugins": [
-    {
-      "name": "@deckpane/themes-atelier",
-      "pluginId": "custom.atelier-themes",
-      "title": {
-        "zh": "质感美学主题集",
-        "en": "Atelier Themes"
-      },
-      "description": {
-        "zh": "四套质感主题：暖纸奶油、深海午夜、赛博霓虹、复古琥珀终端。",
-        "en": "Four textural themes: warm sage paper, midnight aurora, cyber neon and retro amber terminal."
-      },
-      "author": "Deck Pane",
-      "maintainer": "lylyuanliang",
-      "repository": "https://github.com/lylyuanliang/deck-pane-plugins/tree/main/plugins/themes-atelier",
-      "license": "MIT",
-      "category": "theme",
-      "keywords": [
-        "theme",
-        "frosted",
-        "dark",
-        "warm"
-      ],
-      "icon": "icon.png",
-      "screenshots": [],
-      "apiVersion": "1.0",
-      "permissions": [],
-      "contributes": {
-        "themes": 4,
-        "cardTypes": 0
-      },
-      "hostRequires": "*",
-      "defaultVersion": "1.0.0",
-      "versions": [
-        {
-          "version": "1.0.0",
-          "publishedAt": "2026-12-10T08:35:05.254Z",
-          "integrity": "sha512-GAQO0RxP6AKpn9lF4ctmmc+toqTPlcQElyZB7kFc9eMM4G4A7SKFNQCrr3Rxs7/Wre34T0lX2MMfE/ycedFWCA==",
-          "tarball": "https://registry.npmjs.org/@deckpane/themes-atelier/-/themes-atelier-1.0.0.tgz",
-          "deprecated": false,
-          "permissions": [],
-          "pluginId": "custom.atelier-themes"
-        }
-      ],
-      "yanked": false
-    }
-  ]
+  "plugins": []
 }
