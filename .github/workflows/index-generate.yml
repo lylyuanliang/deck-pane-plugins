@@ -7,11 +7,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'entries/**'
-      - 'plugins/**'
-      - 'scripts/**'
-      - 'index/**'
+
+# 说明：push 不设 paths 过滤。索引与站点应始终跟仓库同步，
+# 而「内容没变就不动 generatedAt」已经保证了不会产生空提交噪声。
 
 permissions:
   contents: write
