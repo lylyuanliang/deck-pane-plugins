@@ -171,7 +171,11 @@ async function buildPlugin(entry, previousPlugin) {
   return {
     name: entry.name,
     pluginId: manifestSummary?.id ?? previousPlugin?.pluginId ?? null,
-    title: entry.title,
+    // 标题以包内 manifest.name 为准：市场展示与"已安装"列表同源，避免同一个插件两个名字
+    // （entry.title 是投稿时写的，可能和包内不一致；manifest 读不到时才回落）
+    title: manifestSummary?.name
+      ? { ...(entry.title ?? {}), zh: manifestSummary.name }
+      : entry.title,
     description: entry.description,
     author: entry.author ?? entry.npmMaintainer,
     maintainer: entry.npmMaintainer,

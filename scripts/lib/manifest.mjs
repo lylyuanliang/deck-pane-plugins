@@ -94,6 +94,8 @@ export function validateManifest(manifest) {
     warnings,
     summary: {
       id: manifest.id,
+      // 包内声明的显示名：市场和"已安装"列表都用它，避免出现两个名字
+      name: typeof manifest.name === 'string' ? manifest.name : null,
       apiVersion: manifest.apiVersion,
       permissions: [...new Set(permissions)].sort(),
       contributes: { themes: themes.length, cardTypes: cardTypes.length },
