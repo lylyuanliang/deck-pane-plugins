@@ -1,0 +1,1238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>像素小搭子</title>
+  <style>
+    :root {
+      --td-card-bg: rgba(255, 255, 255, 0.66);
+      --td-card-border: rgba(255, 255, 255, 0.78);
+      --td-text-primary: #0f172a;
+      --td-text-muted: #475569;
+      --td-item-bg: rgba(255, 255, 255, 0.56);
+      --td-accent: #2563eb;
+      --td-danger: #e11d48;
+      --td-success: #0f766e;
+      --td-scrim-rgb: 15 23 42;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      color: var(--td-text-primary);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+    }
+
+    .app {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 0;
+    }
+
+    /* 顶部状态栏：昵称、等级与心情标签 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pet-name {
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 96px;
+    }
+
+    .lv-pill {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: ui-monospace, Consolas, monospace;
+      background: var(--td-item-bg);
+      border: 1px solid rgb(var(--td-scrim-rgb, 15 23 42) / 0.14);
+      color: var(--td-accent);
+      flex-shrink: 0;
+    }
+
+    .mood-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--td-item-bg);
+      border: 1px solid rgb(var(--td-scrim-rgb, 15 23 42) / 0.14);
+      color: var(--td-text-primary);
+      flex-shrink: 0;
+    }
+
+    .mood-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--td-success);
+      flex-shrink: 0;
+    }
+
+    .mood-dot[data-mood="idle"] { background: #60a5fa; }
+    .mood-dot[data-mood="chill"] { background: #22c55e; }
+    .mood-dot[data-mood="busy"] { background: #f59e0b; }
+    .mood-dot[data-mood="overheat"] { background: #f43f5e; }
+    .mood-dot[data-mood="happy"] { background: #ec4899; }
+
+    /* 中央像素舞台：点击可摸头互动 */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 86px;
+      border-radius: 12px;
+      background: var(--td-item-bg);
+      border: 1px solid rgb(var(--td-scrim-rgb, 15 23 42) / 0.12);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 140ms ease, transform 100ms ease;
+    }
+
+    .stage-wrap:hover {
+      border-color: var(--td-accent);
+    }
+
+    .stage-wrap:active {
+      transform: scale(0.988);
+    }
+
+    canvas#petCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* 宠物台词微气泡 */
+    .speech-bubble {
+      position: absolute;
+      left: 8px;
+      top: 7px;
+      max-width: calc(100% - 46px);
+      padding: 3px 8px;
+      border-radius: 9px;
+      background: var(--td-card-bg);
+      border: 1px solid rgb(var(--td-scrim-rgb, 15 23 42) / 0.15);
+      font-size: 10px;
+      line-height: 1.35;
+      color: var(--td-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    /* 右上角快捷切换形态按钮 */
+    .species-btn {
+      position: absolute;
+      right: 7px;
+      top: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1px solid rgb(var(--td-scrim-rgb, 15 23 42) / 0.16);
+      background: var(--td-card-bg);
+      color: var(--td-text-primary);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 100ms ease, border-color 120ms ease;
+    }
+
+    .species-btn:hover {
+      border-color: var(--td-accent);
+      transform: scale(1.06);
+    }
+
+    .species-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* 硬件感知双条 */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-metric {
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: var(--td-item-bg);
+      border: 1px solid rgb(var(--td-scrim-rgb, 15 23 42) / 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .mini-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 10px;
+    }
+
+    .mini-label {
+      color: var(--td-text-muted);
+      font-weight: 600;
+    }
+
+    .mini-val {
+      font-family: ui-monospace, Consolas, monospace;
+      font-weight: 700;
+      font-size: 11px;
+      color: var(--td-text-primary);
+    }
+
+    .bar-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgb(var(--td-scrim-rgb, 15 23 42) / 0.14);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--td-accent);
+      transition: width 320ms ease, background-color 260ms ease;
+    }
+
+    /* 底部互动与喝水区 */
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      height: 27px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid rgb(var(--td-scrim-rgb, 15 23 42) / 0.16);
+      background: var(--td-item-bg);
+      color: var(--td-text-primary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 90ms ease, border-color 120ms ease, opacity 120ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--td-accent);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-water {
+      flex: 1;
+      background: var(--td-accent);
+      border-color: var(--td-accent);
+      color: #ffffff;
+    }
+
+    .btn-water:hover {
+      opacity: 0.92;
+    }
+
+    /* 经验条与今日喝水进度 */
+    .xp-footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--td-text-muted);
+      flex-shrink: 0;
+    }
+
+    .xp-track {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgb(var(--td-scrim-rgb, 15 23 42) / 0.14);
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--td-success);
+      transition: width 260ms ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="identity">
+        <span id="petNameText" class="pet-name">小橘</span>
+        <span id="lvPill" class="lv-pill">Lv.1</span>
+      </div>
+      <div class="mood-pill" title="根据 CPU 与内存负载自动切换">
+        <span id="moodDot" class="mood-dot" data-mood="chill"></span>
+        <span id="moodLabel">悠闲陪伴</span>
+      </div>
+    </div>
+
+    <div id="stageWrap" class="stage-wrap" title="点击摸摸头互动">
+      <canvas id="petCanvas" width="128" height="68"></canvas>
+      <div id="speechBubble" class="speech-bubble">你好呀，今天也要一起加油～</div>
+      <button
+        id="speciesBtn"
+        type="button"
+        class="species-btn"
+        title="切换像素宠物形态"
+      >↻</button>
+    </div>
+
+    <div class="metrics-row">
+      <div class="mini-metric">
+        <div class="mini-head">
+          <span class="mini-label">CPU</span>
+          <span id="cpuText" class="mini-val">--%</span>
+        </div>
+        <div class="bar-track"><div id="cpuBar" class="bar-fill"></div></div>
+      </div>
+      <div class="mini-metric">
+        <div class="mini-head">
+          <span class="mini-label">内存</span>
+          <span id="memText" class="mini-val">--%</span>
+        </div>
+        <div class="bar-track"><div id="memBar" class="bar-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button id="petBtn" type="button" class="btn" title="摸摸头提升好感">摸摸头</button>
+      <button id="waterBtn" type="button" class="btn btn-water" title="记录喝了一杯水">喝水 0/8</button>
+    </div>
+
+    <div class="xp-footer">
+      <span id="titleText">桌面萌新</span>
+      <div class="xp-track"><div id="xpFill" class="xp-fill"></div></div>
+      <span id="xpText">0/50</span>
+    </div>
+  </div>
+
+  <script>
+    // 像素小搭子 · 硬件联动桌宠（遵循按需采样，窗口隐藏时 0% 后台耗电）
+    const PLUGIN_ID = "custom.pixel-buddy";
+    const SPECIES_ORDER = ["cat", "shiba", "bot", "slime"];
+    const SPECIES_NAMES = {
+      cat: "橘猫",
+      shiba: "柴犬",
+      bot: "赛博小机",
+      slime: "森林史莱姆"
+    };
+
+    const TITLES = [
+      { minLv: 1, text: "桌面萌新" },
+      { minLv: 3, text: "摸鱼搭档" },
+      { minLv: 5, text: "默契伙伴" },
+      { minLv: 8, text: "算力守卫" },
+      { minLv: 12, text: "像素传奇" }
+    ];
+
+    const MOOD_TEXT = {
+      idle: {
+        label: "打盹摸鱼",
+        lines: [
+          "CPU 好清闲，先打个盹 zZ",
+          "风平浪静，适合伸个懒腰～",
+          "摸摸我就会醒过来哦"
+        ]
+      },
+      chill: {
+        label: "悠闲陪伴",
+        lines: [
+          "状态稳稳的，一起推进今天的事吧",
+          "记得偶尔抬头看看远处呀",
+          "有我在桌角陪着你呢"
+        ]
+      },
+      busy: {
+        label: "火力全开",
+        lines: [
+          "认真算力中！键盘敲出火星啦",
+          "有点忙起来了，加油加油！",
+          "内存有点饱，但我还能稳住"
+        ]
+      },
+      overheat: {
+        label: "满头大汗",
+        lines: [
+          "呜哇好烫！风扇要起飞啦！",
+          "负载拉满了，帮我吹吹风～",
+          "内存快撑爆啦，清理下标签页吧"
+        ]
+      },
+      happy: {
+        label: "开心贴贴",
+        lines: [
+          "嘿嘿，最喜欢被摸摸头啦！",
+          "好感度 +2，元气满满！",
+          "咕噜咕噜～今天也会很顺利"
+        ]
+      }
+    };
+
+    // 12x11 像素精灵矩阵（字符对应调色板；A=主色 B=高光 C=阴影 D=轮廓/深色 E=眼/特征 F=腮红/点缀 G=耳朵内/配件）
+    const SPRITES = {
+      cat: {
+        palette: {
+          A: "#f59e0b",
+          B: "#fde68a",
+          C: "#d97706",
+          D: "#292524",
+          E: "#1c1917",
+          F: "#fb7185",
+          G: "#fecdd3"
+        },
+        frame0: [
+          "..CC....CC..",
+          ".CGCA..ACGC.",
+          ".CAAACCAAAC.",
+          ".AAAAAAAAAA.",
+          ".AAEAABAEAA.",
+          ".AFABBBBAFA.",
+          "..AAAAAAAA..",
+          "..ABBBBBBA..",
+          "..CAAAAAAC..",
+          "...CC..CC...",
+          "............"
+        ],
+        frame1: [
+          "............",
+          "..CC....CC..",
+          ".CGCA..ACGC.",
+          ".CAAACCAAAC.",
+          ".AAAAAAAAAA.",
+          ".AAEAABAEAA.",
+          ".AFABBBBAFA.",
+          "..AAAAAAAA..",
+          "..ABBBBBBA..",
+          "..CAAAAAAC..",
+          "...CC..CC..."
+        ]
+      },
+      shiba: {
+        palette: {
+          A: "#e09f52",
+          B: "#fff7ed",
+          C: "#b45309",
+          D: "#292524",
+          E: "#1c1917",
+          F: "#fda4af",
+          G: "#fed7aa"
+        },
+        frame0: [
+          ".CC......CC.",
+          ".CGC....CGC.",
+          ".CAAAAAAAAC.",
+          ".AABAAAABAA.",
+          ".AAEAABAEAA.",
+          ".AFABDBBAFA.",
+          "..ABBBBBBA..",
+          "..AABBBBAA..",
+          "..CAAAAAAC..",
+          "...BB..BB...",
+          "............"
+        ],
+        frame1: [
+          "............",
+          ".CC......CC.",
+          ".CGC....CGC.",
+          ".CAAAAAAAAC.",
+          ".AABAAAABAA.",
+          ".AAEAABAEAA.",
+          ".AFABDBBAFA.",
+          "..ABBBBBBA..",
+          "..AABBBBAA..",
+          "..CAAAAAAC..",
+          "...BB..BB..."
+        ]
+      },
+      bot: {
+        palette: {
+          A: "#64748b",
+          B: "#cbd5e1",
+          C: "#334155",
+          D: "#0f172a",
+          E: "#22d3ee",
+          F: "#e879f9",
+          G: "#38bdf8"
+        },
+        frame0: [
+          ".....GG.....",
+          ".....CC.....",
+          ".CCCCCCCCCC.",
+          ".CBBBBBBBBC.",
+          ".CBDDDDDDBC.",
+          ".CBDEBDEDBC.",
+          ".CBDDDDDDBC.",
+          ".CAAFAAFACC.",
+          "..CCCCCCCC..",
+          "...CC..CC...",
+          "............"
+        ],
+        frame1: [
+          ".....FF.....",
+          ".....CC.....",
+          ".CCCCCCCCCC.",
+          ".CBBBBBBBBC.",
+          ".CBDDDDDDBC.",
+          ".CBDEBDEDBC.",
+          ".CBDDDDDDBC.",
+          ".CAAGAAFGCC.",
+          "..CCCCCCCC..",
+          "...CC..CC...",
+          "............"
+        ]
+      },
+      slime: {
+        palette: {
+          A: "#34d399",
+          B: "#a7f3d0",
+          C: "#059669",
+          D: "#064e3b",
+          E: "#064e3b",
+          F: "#f9a8d4",
+          G: "#86efac"
+        },
+        frame0: [
+          ".....GG.....",
+          "....G..G....",
+          "...AAAAAA...",
+          "..ABBBAAAA..",
+          ".ABBAAAAAAA.",
+          ".AAEAABAEAA.",
+          ".AFAAAAAAFA.",
+          ".AAAAAAAAAA.",
+          ".CAAAAAAAAC.",
+          "..CCCCCCCC..",
+          "............"
+        ],
+        frame1: [
+          "............",
+          ".....GG.....",
+          "....G..G....",
+          "..AAAAAAAA..",
+          ".ABBBAAAAAA.",
+          ".AAEAABAEAA.",
+          ".AFAAAAAAFA.",
+          ".AAAAAAAAAA.",
+          "CAAAAAAAAAAC",
+          ".CCCCCCCCCC.",
+          "............"
+        ]
+      }
+    };
+
+    // 通信与运行状态
+    const pending = new Map();
+    let seq = 0;
+    let pollTimer = null;
+    let animFrame = null;
+    let isDarkTheme = false;
+
+    const state = {
+      petName: "小橘",
+      petSpecies: "cat",
+      waterGoal: 8,
+      refreshSec: 2,
+      cpu: 0,
+      mem: 0,
+      hasStats: false,
+      mood: "chill",
+      happyUntil: 0,
+      lastSpeechAt: 0,
+      xp: 0,
+      waterCount: 0,
+      waterDate: todayKey(),
+      lastWaterAt: 0,
+      petsCount: 0,
+      // 动画坐标与粒子
+      petX: 52,
+      petDir: 1,
+      jumpY: 0,
+      jumpVel: 0,
+      tick: 0,
+      particles: []
+    };
+
+    const el = {
+      petNameText: document.getElementById("petNameText"),
+      lvPill: document.getElementById("lvPill"),
+      moodDot: document.getElementById("moodDot"),
+      moodLabel: document.getElementById("moodLabel"),
+      stageWrap: document.getElementById("stageWrap"),
+      canvas: document.getElementById("petCanvas"),
+      speechBubble: document.getElementById("speechBubble"),
+      speciesBtn: document.getElementById("speciesBtn"),
+      cpuText: document.getElementById("cpuText"),
+      cpuBar: document.getElementById("cpuBar"),
+      memText: document.getElementById("memText"),
+      memBar: document.getElementById("memBar"),
+      petBtn: document.getElementById("petBtn"),
+      waterBtn: document.getElementById("waterBtn"),
+      titleText: document.getElementById("titleText"),
+      xpFill: document.getElementById("xpFill"),
+      xpText: document.getElementById("xpText")
+    };
+    const ctx = el.canvas.getContext("2d");
+
+    function todayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + day;
+    }
+
+    function callHost(method, params) {
+      return new Promise((resolve, reject) => {
+        const reqId = "pet-" + (++seq);
+        pending.set(reqId, { resolve, reject });
+        window.parent.postMessage(
+          {
+            type: "td-rpc-request",
+            pluginId: PLUGIN_ID,
+            reqId,
+            method,
+            params: params || {}
+          },
+          "*"
+        );
+      });
+    }
+
+    function persistProgress(extra) {
+      const payload = Object.assign(
+        {
+          petXp: state.xp,
+          petWaterCount: state.waterCount,
+          petWaterDate: state.waterDate,
+          petLastWaterAt: state.lastWaterAt,
+          petTotalPets: state.petsCount
+        },
+        extra || {}
+      );
+      callHost("storage.set", { data: payload }).catch(() => {});
+    }
+
+    function detectDarkFromToken(hexText) {
+      const clean = String(hexText || "").trim().replace("#", "");
+      if (clean.length < 6) return false;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      if ([r, g, b].some(Number.isNaN)) return false;
+      const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      return lum > 0.5;
+    }
+
+    function applyTheme(tokens) {
+      if (!tokens) return;
+      const root = document.documentElement.style;
+      Object.entries(tokens).forEach(([k, v]) => {
+        if (k.startsWith("--td-")) root.setProperty(k, v);
+      });
+      if (tokens["--td-text-primary"]) {
+        isDarkTheme = detectDarkFromToken(tokens["--td-text-primary"]);
+      }
+      // 按钮文字对比度自适应：高亮度 accent（如青色/琥珀色）用深色文字
+      const accent = tokens["--td-accent"] || "#2563eb";
+      const accentBright = detectDarkFromToken(accent);
+      el.waterBtn.style.color = accentBright ? "#0f172a" : "#ffffff";
+    }
+
+    function calcLevel(xp) {
+      let lv = 1;
+      let need = 50;
+      let rest = Math.max(0, Math.floor(xp));
+      while (rest >= need && lv < 99) {
+        rest -= need;
+        lv += 1;
+        need = 50 + (lv - 1) * 20;
+      }
+      return { lv, current: rest, need };
+    }
+
+    function resolveTitle(lv) {
+      let chosen = TITLES[0].text;
+      for (const item of TITLES) {
+        if (lv >= item.minLv) chosen = item.text;
+      }
+      return chosen;
+    }
+
+    function setSpeech(text) {
+      el.speechBubble.textContent = text;
+      state.lastSpeechAt = Date.now();
+    }
+
+    function pickLine(mood) {
+      const pool = (MOOD_TEXT[mood] || MOOD_TEXT.chill).lines;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function spawnParticles(kind, count) {
+      const cx = state.petX + 18;
+      const cy = 34 - state.jumpY;
+      for (let i = 0; i < count; i++) {
+        state.particles.push({
+          kind,
+          x: cx + (Math.random() - 0.5) * 20,
+          y: cy + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: -0.35 - Math.random() * 0.45,
+          life: 1
+        });
+      }
+    }
+
+    function computeMood() {
+      if (Date.now() < state.happyUntil) return "happy";
+      if (!state.hasStats) return "chill";
+      if (state.cpu >= 78 || state.mem >= 88) return "overheat";
+      if (state.cpu >= 45 || state.mem >= 75) return "busy";
+      if (state.cpu < 12 && state.mem < 60) return "idle";
+      return "chill";
+    }
+
+    function renderUi() {
+      const today = todayKey();
+      if (state.waterDate !== today) {
+        state.waterDate = today;
+        state.waterCount = 0;
+      }
+
+      const { lv, current, need } = calcLevel(state.xp);
+      el.petNameText.textContent = state.petName || "小橘";
+      el.lvPill.textContent = "Lv." + lv;
+      el.titleText.textContent = resolveTitle(lv);
+      el.xpFill.style.width = Math.min(100, Math.round((current / need) * 100)) + "%";
+      el.xpText.textContent = current + "/" + need;
+
+      const reached = state.waterCount >= state.waterGoal;
+      el.waterBtn.textContent =
+        (reached ? "已达标 " : "喝水 ") + state.waterCount + "/" + state.waterGoal;
+
+      const prevMood = state.mood;
+      state.mood = computeMood();
+      el.moodDot.dataset.mood = state.mood;
+      el.moodLabel.textContent = (MOOD_TEXT[state.mood] || MOOD_TEXT.chill).label;
+
+      if (prevMood !== state.mood && Date.now() >= state.happyUntil) {
+        setSpeech(pickLine(state.mood));
+      }
+
+      if (state.hasStats) {
+        el.cpuText.textContent = state.cpu.toFixed(0) + "%";
+        el.cpuBar.style.width = state.cpu.toFixed(1) + "%";
+        el.cpuBar.style.background =
+          state.cpu >= 78 ? "var(--td-danger)" : state.cpu >= 45 ? "#f59e0b" : "var(--td-accent)";
+
+        el.memText.textContent = state.mem.toFixed(0) + "%";
+        el.memBar.style.width = state.mem.toFixed(1) + "%";
+        el.memBar.style.background =
+          state.mem >= 88 ? "var(--td-danger)" : state.mem >= 75 ? "#f59e0b" : "var(--td-success)";
+      }
+    }
+
+    function interactPet() {
+      const beforeLv = calcLevel(state.xp).lv;
+      state.xp += 2;
+      state.petsCount += 1;
+      state.happyUntil = Date.now() + 3000;
+      state.jumpVel = 2.6;
+      spawnParticles("heart", 5);
+
+      const afterLv = calcLevel(state.xp).lv;
+      if (afterLv > beforeLv) {
+        spawnParticles("spark", 10);
+        setSpeech("升级到 Lv." + afterLv + " 啦！继续一起努力～");
+      } else {
+        setSpeech(pickLine("happy"));
+      }
+      renderUi();
+      persistProgress();
+    }
+
+    function interactWater() {
+      const today = todayKey();
+      if (state.waterDate !== today) {
+        state.waterDate = today;
+        state.waterCount = 0;
+      }
+
+      const beforeLv = calcLevel(state.xp).lv;
+      state.waterCount += 1;
+      state.lastWaterAt = Date.now();
+      const justCompleted = state.waterCount === state.waterGoal;
+      state.xp += justCompleted ? 25 : 10;
+      state.happyUntil = Date.now() + 3400;
+      state.jumpVel = 3.0;
+      spawnParticles("water", 6);
+      if (justCompleted) {
+        spawnParticles("spark", 12);
+      }
+
+      const afterLv = calcLevel(state.xp).lv;
+      if (afterLv > beforeLv) {
+        setSpeech("咕咚咕咚！升级到 Lv." + afterLv + " 啦～");
+      } else if (justCompleted) {
+        setSpeech("太棒了！今天 " + state.waterGoal + " 杯水目标达成！");
+      } else {
+        setSpeech("补水 +1（" + state.waterCount + "/" + state.waterGoal + "），元气恢复！");
+      }
+      renderUi();
+      persistProgress();
+    }
+
+    function cycleSpecies(e) {
+      e.stopPropagation();
+      const idx = SPECIES_ORDER.indexOf(state.petSpecies);
+      const next = SPECIES_ORDER[(idx + 1) % SPECIES_ORDER.length];
+      state.petSpecies = next;
+      state.jumpVel = 2.4;
+      spawnParticles("spark", 6);
+      setSpeech("变身成「" + SPECIES_NAMES[next] + "」形态啦！");
+      renderUi();
+      persistProgress({ petSpecies: next });
+    }
+
+    // ---------- 像素场景与精灵绘制 ----------
+    function drawSceneBackground(w, h) {
+      const hour = new Date().getHours();
+      let skyTop, skyBot, floorTop, floorBot;
+
+      if (hour >= 6 && hour < 17) {
+        skyTop = isDarkTheme ? "#1e293b" : "#e0f2fe";
+        skyBot = isDarkTheme ? "#334155" : "#fef9c3";
+      } else if (hour >= 17 && hour < 20) {
+        skyTop = isDarkTheme ? "#312e81" : "#fed7aa";
+        skyBot = isDarkTheme ? "#7c2d12" : "#fbcfe8";
+      } else {
+        skyTop = isDarkTheme ? "#0f172a" : "#1e293b";
+        skyBot = isDarkTheme ? "#1e1b4b" : "#334155";
+      }
+
+      floorTop = isDarkTheme ? "#1e293b" : "#e2e8f0";
+      floorBot = isDarkTheme ? "#0f172a" : "#cbd5e1";
+
+      // 墙面微暗底色 + 像素小窗
+      ctx.clearRect(0, 0, w, h);
+
+      // 右侧小窗（像素天空 + 云/星星）
+      const wx = w - 34;
+      const wy = 24;
+      const ww = 24;
+      const wh = 18;
+      ctx.fillStyle = skyTop;
+      ctx.fillRect(wx, wy, ww, Math.floor(wh / 2));
+      ctx.fillStyle = skyBot;
+      ctx.fillRect(wx, wy + Math.floor(wh / 2), ww, wh - Math.floor(wh / 2));
+
+      if (hour >= 20 || hour < 6) {
+        // 像素星月
+        ctx.fillStyle = "#fde68a";
+        ctx.fillRect(wx + 16, wy + 3, 3, 3);
+        ctx.fillStyle = "#ffffff";
+        if (Math.floor(state.tick / 25) % 2 === 0) {
+          ctx.fillRect(wx + 5, wy + 5, 1, 1);
+          ctx.fillRect(wx + 11, wy + 3, 1, 1);
+        }
+        ctx.fillRect(wx + 8, wy + 9, 1, 1);
+      } else {
+        // 像素小云朵
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        const cx = wx + 3 + (Math.floor(state.tick / 45) % 10);
+        ctx.fillRect(cx, wy + 4, 6, 2);
+        ctx.fillRect(cx + 1, wy + 3, 4, 1);
+      }
+
+      // 窗框
+      ctx.fillStyle = isDarkTheme ? "rgba(255,255,255,0.18)" : "rgba(15,23,42,0.16)";
+      ctx.fillRect(wx - 1, wy - 1, ww + 2, 1);
+      ctx.fillRect(wx - 1, wy + wh, ww + 2, 1);
+      ctx.fillRect(wx - 1, wy, 1, wh);
+      ctx.fillRect(wx + ww, wy, 1, wh);
+      ctx.fillRect(wx + Math.floor(ww / 2), wy, 1, wh);
+
+      // 左侧迷你像素盆栽
+      const px = 10;
+      const py = h - 18;
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(px, py + 4, 8, 5);
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(px - 1, py + 3, 10, 2);
+      ctx.fillStyle = "#16a34a";
+      ctx.fillRect(px + 2, py, 4, 3);
+      ctx.fillStyle = "#4ade80";
+      ctx.fillRect(px + 1, py - 1, 2, 2);
+      ctx.fillRect(px + 5, py - 2, 2, 2);
+
+      // 桌面地板条
+      ctx.fillStyle = floorTop;
+      ctx.fillRect(0, h - 9, w, 2);
+      ctx.fillStyle = floorBot;
+      ctx.fillRect(0, h - 7, w, 7);
+    }
+
+    function drawPetSprite(x, y, flip) {
+      const spec = SPRITES[state.petSpecies] || SPRITES.cat;
+      const speedDiv =
+        state.mood === "overheat" ? 7 : state.mood === "busy" ? 12 : state.mood === "idle" ? 34 : 20;
+      const frame = Math.floor(state.tick / speedDiv) % 2 === 0 ? spec.frame0 : spec.frame1;
+      const scale = 3;
+      const cols = frame[0].length;
+      const rows = frame.length;
+
+      // 落地影子
+      ctx.fillStyle = isDarkTheme ? "rgba(0,0,0,0.38)" : "rgba(15,23,42,0.16)";
+      const shadowShrink = Math.min(8, Math.floor(state.jumpY * 0.6));
+      ctx.fillRect(
+        Math.round(x + 4 + shadowShrink / 2),
+        Math.round(y + rows * scale - 2),
+        Math.max(10, cols * scale - 8 - shadowShrink),
+        3
+      );
+
+      // 像素绘制本体
+      const drawY = Math.round(y - state.jumpY);
+      const jitterX = state.mood === "overheat" ? (state.tick % 4 < 2 ? -1 : 1) : 0;
+
+      for (let r = 0; r < rows; r++) {
+        const line = frame[r];
+        for (let c = 0; c < cols; c++) {
+          const ch = line[c];
+          if (ch === ".") continue;
+          let color = spec.palette[ch];
+          if (!color) continue;
+
+          // 情绪微调：过载时腮红更红、打盹时眼睛变浅闭眼感
+          if (ch === "F" && state.mood === "overheat") color = "#f43f5e";
+          if (ch === "E" && state.mood === "idle") color = spec.palette.C;
+
+          const drawCol = flip ? cols - 1 - c : c;
+          ctx.fillStyle = color;
+          ctx.fillRect(Math.round(x + jitterX + drawCol * scale), drawY + r * scale, scale, scale);
+        }
+      }
+
+      // 状态头顶像素小特效
+      const topX = Math.round(x + cols * scale - 2);
+      const topY = drawY + 2;
+      if (state.mood === "idle") {
+        // 漂浮像素 Zzz
+        const offset = Math.floor((state.tick % 40) / 8);
+        ctx.fillStyle = "#93c5fd";
+        ctx.fillRect(topX, topY - offset, 4, 1);
+        ctx.fillRect(topX + 2, topY - offset + 1, 1, 1);
+        ctx.fillRect(topX + 1, topY - offset + 2, 1, 1);
+        ctx.fillRect(topX, topY - offset + 3, 4, 1);
+      } else if (state.mood === "overheat") {
+        // 像素汗滴 + 红色感叹号
+        const drop = (state.tick % 18) * 0.4;
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(topX, Math.round(topY + drop), 2, 3);
+        ctx.fillStyle = "#f43f5e";
+        ctx.fillRect(Math.round(x + 2), drawY - 4, 2, 5);
+        ctx.fillRect(Math.round(x + 2), drawY + 2, 2, 2);
+      } else if (state.mood === "busy") {
+        // 认真小火花
+        if (Math.floor(state.tick / 10) % 2 === 0) {
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillRect(topX, topY, 2, 2);
+          ctx.fillRect(topX + 3, topY - 2, 2, 2);
+        }
+      }
+    }
+
+    function drawParticles() {
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.024;
+        if (p.life <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = Math.max(0, p.life);
+        const px = Math.round(p.x);
+        const py = Math.round(p.y);
+        if (p.kind === "heart") {
+          ctx.fillStyle = "#fb7185";
+          ctx.fillRect(px, py, 2, 2);
+          ctx.fillRect(px + 3, py, 2, 2);
+          ctx.fillRect(px, py + 1, 5, 2);
+          ctx.fillRect(px + 1, py + 3, 3, 1);
+          ctx.fillRect(px + 2, py + 4, 1, 1);
+        } else if (p.kind === "water") {
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(px + 1, py, 1, 1);
+          ctx.fillRect(px, py + 1, 3, 3);
+          ctx.fillStyle = "#bae6fd";
+          ctx.fillRect(px + 1, py + 2, 1, 1);
+        } else {
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillRect(px + 1, py, 1, 3);
+          ctx.fillRect(px, py + 1, 3, 1);
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function stepAnimation() {
+      if (document.hidden) {
+        animFrame = null;
+        return;
+      }
+
+      state.tick += 1;
+
+      // 物理跳跃重力
+      if (state.jumpY > 0 || state.jumpVel !== 0) {
+        state.jumpY += state.jumpVel;
+        state.jumpVel -= 0.24;
+        if (state.jumpY <= 0) {
+          state.jumpY = 0;
+          state.jumpVel = 0;
+        }
+      }
+
+      // 悠闲/繁忙时小幅来回散步，打盹或过载原地不动
+      const w = el.canvas.width;
+      const h = el.canvas.height;
+      const minX = 22;
+      const maxX = Math.max(minX + 8, w - 62);
+      if (state.mood === "chill" || state.mood === "busy") {
+        const speed = state.mood === "busy" ? 0.34 : 0.16;
+        state.petX += state.petDir * speed;
+        if (state.petX > maxX) {
+          state.petX = maxX;
+          state.petDir = -1;
+        } else if (state.petX < minX) {
+          state.petX = minX;
+          state.petDir = 1;
+        }
+      } else {
+        state.petX = Math.max(minX, Math.min(maxX, state.petX));
+      }
+
+      // 开心态自然结束刷新 UI
+      if (state.mood === "happy" && Date.now() >= state.happyUntil) {
+        renderUi();
+      }
+
+      // 超过 60 分钟未喝水且状态温和时温柔提醒一次
+      if (
+        state.lastWaterAt > 0 &&
+        state.waterCount < state.waterGoal &&
+        (state.mood === "chill" || state.mood === "idle") &&
+        Date.now() - state.lastWaterAt > 60 * 60 * 1000 &&
+        Date.now() - state.lastSpeechAt > 90 * 1000
+      ) {
+        setSpeech("好久没喝水啦，抿一口润润嗓子吧～");
+      }
+
+      drawSceneBackground(w, h);
+      drawPetSprite(state.petX, h - 38, state.petDir < 0);
+      drawParticles();
+
+      animFrame = window.requestAnimationFrame(stepAnimation);
+    }
+
+    function startAnimation() {
+      if (animFrame === null && !document.hidden) {
+        animFrame = window.requestAnimationFrame(stepAnimation);
+      }
+    }
+
+    function stopAnimation() {
+      if (animFrame !== null) {
+        window.cancelAnimationFrame(animFrame);
+        animFrame = null;
+      }
+    }
+
+    // ---------- 硬件采样 ----------
+    async function sampleStats() {
+      if (document.hidden) return;
+      try {
+        const res = await callHost("system.stats", {});
+        state.cpu = Math.max(0, Math.min(100, Number(res.cpuPercent || 0)));
+        state.mem = Math.max(0, Math.min(100, Number(res.memoryPercent || 0)));
+        state.hasStats = true;
+        renderUi();
+      } catch (_err) {
+        // 采样失败时保持温和陪伴态，不影响互动
+      }
+    }
+
+    function stopPolling() {
+      if (pollTimer !== null) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      if (document.hidden) return;
+      sampleStats();
+      pollTimer = setInterval(sampleStats, state.refreshSec * 1000);
+    }
+
+    // ---------- 宿主消息同步 ----------
+    function applyConfig(cfg) {
+      if (!cfg || typeof cfg !== "object") return;
+      const prevSec = state.refreshSec;
+
+      if (typeof cfg.petName === "string" && cfg.petName.trim()) {
+        state.petName = cfg.petName.trim();
+      }
+      if (typeof cfg.petSpecies === "string" && SPRITES[cfg.petSpecies]) {
+        state.petSpecies = cfg.petSpecies;
+      }
+      if (typeof cfg.waterGoal === "number" && cfg.waterGoal > 0) {
+        state.waterGoal = Math.max(1, Math.min(30, Math.round(cfg.waterGoal)));
+      }
+      if (typeof cfg.refreshSec === "number" && cfg.refreshSec > 0) {
+        state.refreshSec = Math.max(1, Math.min(60, Math.round(cfg.refreshSec)));
+      }
+
+      // 恢复持久化成长与喝水记录（取较大值避免被旧快照覆盖）
+      if (typeof cfg.petXp === "number" && cfg.petXp > state.xp) {
+        state.xp = cfg.petXp;
+      }
+      if (typeof cfg.petTotalPets === "number" && cfg.petTotalPets > state.petsCount) {
+        state.petsCount = cfg.petTotalPets;
+      }
+      if (typeof cfg.petWaterDate === "string" && cfg.petWaterDate === todayKey()) {
+        if (typeof cfg.petWaterCount === "number" && cfg.petWaterCount > state.waterCount) {
+          state.waterCount = cfg.petWaterCount;
+        }
+      }
+      if (typeof cfg.petLastWaterAt === "number" && cfg.petLastWaterAt > state.lastWaterAt) {
+        state.lastWaterAt = cfg.petLastWaterAt;
+      }
+
+      renderUi();
+
+      if (pollTimer === null || prevSec !== state.refreshSec) {
+        startPolling();
+      }
+    }
+
+    window.addEventListener("message", (event) => {
+      const msg = event.data;
+      if (!msg || typeof msg !== "object") return;
+
+      if (msg.type === "td-plugin-context") {
+        applyTheme(msg.themeTokens);
+        applyConfig(msg.config);
+        startAnimation();
+        return;
+      }
+
+      if (msg.type === "td-rpc-response" && msg.reqId && pending.has(msg.reqId)) {
+        const { resolve, reject } = pending.get(msg.reqId);
+        pending.delete(msg.reqId);
+        if (msg.error) reject(new Error(msg.error));
+        else resolve(msg.result);
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopPolling();
+        stopAnimation();
+      } else {
+        startPolling();
+        startAnimation();
+      }
+    });
+
+    el.stageWrap.addEventListener("click", interactPet);
+    el.petBtn.addEventListener("click", interactPet);
+    el.waterBtn.addEventListener("click", interactWater);
+    el.speciesBtn.addEventListener("click", cycleSpecies);
+
+    function syncCanvasSize() {
+      const rect = el.stageWrap.getBoundingClientRect();
+      if (!rect || rect.width < 16 || rect.height < 16) return;
+      const targetW = Math.max(96, Math.round(rect.width / 2));
+      const targetH = Math.max(54, Math.round(rect.height / 2));
+      if (el.canvas.width !== targetW || el.canvas.height !== targetH) {
+        el.canvas.width = targetW;
+        el.canvas.height = targetH;
+      }
+    }
+
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(syncCanvasSize).observe(el.stageWrap);
+    }
+    window.addEventListener("resize", syncCanvasSize);
+
+    // 初始渲染
+    syncCanvasSize();
+    renderUi();
+    startAnimation();
+  </script>
+</body>
+</html>

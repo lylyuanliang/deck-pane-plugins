@@ -1,0 +1,13 @@
+{
+  "name": "@deckpane/pixel-buddy",
+  "version": "1.0.0",
+  "description": "A pixel desktop pet that reacts to CPU and memory load, with petting, water tracking and leveling up.",
+  "license": "MIT",
+  "author": "Deck Pane",
+  "files": [
+    "manifest.json",
+    "icon.png",
+    "DETAIL.md",
+    "dist/index.html"
+  ]
+}

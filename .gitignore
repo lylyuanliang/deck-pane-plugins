@@ -16,4 +16,5 @@ index/.cache/
 !plugins/commands/dist/
 !plugins/clipboard/dist/
 !plugins/monitor-pomodoro/dist/
+!plugins/pixel-buddy/dist/
 !plugins/*/dist/*.html
