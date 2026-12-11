@@ -27,6 +27,7 @@ deck-pane-plugins/
 ├─ index/index.json          市场索引（机器生成，禁止手改）
 ├─ scripts/                  校验 / 生成索引 / 脚手架
 ├─ docs/index-format.md      索引格式说明（客户端按这个解析）
+├─ docs/release-flow.md      发布与索引流程（tag 触发 / cron 兜底）
 └─ .github/workflows/        PR 校验 + 每日追新版本 + Pages 部署
 ```
 
@@ -132,7 +133,8 @@ npm run index      # 拉 registry 元数据，重建 index/index.json 与 PLUGIN
 
 ## 索引与发布
 
-- 索引格式见 [docs/index-format.md](docs/index-format.md)。客户端只认 `index/index.json` 这一个文件，并在本地缓存 24 小时。
+- 索引格式见 [docs/index-format.md](docs/index-format.md)。客户端只认 index/index.json 这一个文件，并在本地缓存 24 小时。
+- 发布与部署的完整流程见 [docs/release-flow.md](docs/release-flow.md)：**包发布完再打 index-v* tag** 才会对外更新索引。
 - 索引由 `entries/` + registry 元数据生成，**不手改**；`index.json` 里出现的每个版本号都是钉死的，客户端永远不会安装索引里没列出的版本。
 - Pages 从 `main` 分支的 `index/` 目录发布，地址形如 `https://<用户名>.github.io/deck-pane-plugins/index.json`。
 
