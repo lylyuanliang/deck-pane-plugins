@@ -148,3 +148,18 @@ npm run index      # 拉 registry 元数据，重建 index/index.json 与 PLUGIN
 ## 许可
 
 MIT，见 [LICENSE](LICENSE)。
+
+<!-- plugins-docs:start -->
+
+## 插件明细
+
+| 插件 | 版本 | 安装方式 |
+| :--- | :--- | :--- |
+| [演示卡片](docs/plugins/custom.demo_card.md) `custom.demo_card` | 0.1.1 | [市场 / npm / 手动](docs/install.md) |
+| [像素小搭子 · 硬件桌宠](docs/plugins/custom.pixel-buddy.md) `custom.pixel-buddy` | 1.0.1 | [市场 / npm / 手动](docs/install.md) |
+| [剪贴板历史](docs/plugins/builtin.clipboard.md) `builtin.clipboard` | 1.0.1 | [市场 / npm / 手动](docs/install.md) |
+| [快捷命令台](docs/plugins/builtin.commands.md) `builtin.commands` | 1.0.1 | [市场 / npm / 手动](docs/install.md) |
+| [系统监控与番茄钟](docs/plugins/builtin.monitor-pomodoro.md) `builtin.monitor-pomodoro` | 1.0.1 | [市场 / npm / 手动](docs/install.md) |
+| [质感美学主题集](docs/plugins/custom.atelier-themes.md) `custom.atelier-themes` | 1.0.1 | [市场 / npm / 手动](docs/install.md) |
+
+<!-- plugins-docs:end -->

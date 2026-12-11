@@ -1,0 +1,137 @@
+name: 发布插件包
+
+# 触发：推送 v* tag。
+#
+# 这个 workflow 负责"给不想用市场的用户"产出可手动安装的包：
+#   Release 资产 = 每个插件的 .tgz + SHA256SUMS.txt + INSTALL.md + 明细文档
+# 数量与 entries 登记、npm 上发布的版本必须一一对应，缺一个就让 job 红掉，
+# 不允许出现"市场里能装、Release 里下不到"。
+#
+# 调试用：workflow_dispatch 可传 skip_npm_check=true，跳过"该版本是否已发布到 npm"
+# 这一项校验（只调试打包与发布链路），正式发版永远不要开它。
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "要发布/重发的 tag（如 v1.0.1）"
+        required: true
+        type: string
+      skip_npm_check:
+        description: "仅调试：跳过 npm 已发布校验"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plugin-release-${{ github.event.inputs.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    name: 打包并校验
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      count: ${{ steps.pack.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag_name || github.ref }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 解析 tag
+        id: meta
+        shell: bash
+        run: |
+          TAG="${{ github.event.inputs.tag_name }}"
+          if [ -z "$TAG" ]; then TAG="${GITHUB_REF_NAME}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "本次发布 tag：$TAG"
+
+      - name: 生成插件明细文档（保证 Release 里链接的文档是最新的）
+        run: node scripts/render-plugin-docs.mjs
+
+      - name: 打包并做一致性校验
+        id: pack
+        env:
+          GITHUB_REF_NAME: ${{ steps.meta.outputs.tag }}
+          PACK_SKIP_NPM_CHECK: ${{ github.event.inputs.skip_npm_check == 'true' && '1' || '0' }}
+        run: |
+          node scripts/pack-release.mjs --out dist-release
+          COUNT=$(ls dist-release/*.tgz | wc -l)
+          ENTRIES=$(ls entries/*.json | grep -v '/_' | wc -l)
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "产物 $COUNT 个，entries 登记 $ENTRIES 个"
+          if [ "$COUNT" != "$ENTRIES" ]; then
+            echo "::error::产物数量($COUNT) 与 entries 登记($ENTRIES) 不一致"
+            exit 1
+          fi
+
+      - name: 校验和与手动安装说明
+        run: |
+          echo "--- SHA256SUMS.txt ---"
+          cat dist-release/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-packages
+          path: |
+            dist-release/*.tgz
+            dist-release/SHA256SUMS.txt
+            dist-release/INSTALL.md
+            dist-release/RELEASE_NOTES.md
+          retention-days: 14
+
+  release:
+    name: 发布 GitHub Release
+    needs: [pack]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.pack.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.pack.outputs.tag }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-packages
+          path: dist-release
+
+      - name: 发布
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: 插件包 ${{ env.TAG }}
+          body_path: dist-release/RELEASE_NOTES.md
+          prerelease: ${{ contains(env.TAG, '-') }}
+          files: |
+            dist-release/*.tgz
+            dist-release/SHA256SUMS.txt
+            dist-release/INSTALL.md
+
+      - name: 汇总
+        run: |
+          {
+            echo "### 插件包 $TAG"
+            echo ""
+            echo "已发布 ${{ needs.pack.outputs.count }} 个包："
+            echo ""
+            echo "| 文件 | 大小 |"
+            echo "| :--- | :--- |"
+            for f in dist-release/*.tgz; do
+              echo "| \`$(basename "$f")\` | $(du -h "$f" | cut -f1) |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

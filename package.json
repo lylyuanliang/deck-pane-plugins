@@ -1,6 +1,6 @@
 {
   "name": "deck-pane-plugins",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Deck Pane 官方插件源码与插件市场索引",
   "type": "module",

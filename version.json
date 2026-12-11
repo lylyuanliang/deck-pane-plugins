@@ -1,13 +1,12 @@
 {
   "name": "Deck Pane Plugins",
-  "version": "1.0.0",
-  "tag": "v1.0.0",
+  "version": "1.0.1",
+  "tag": "v1.0.1",
   "notes": [
-    "首个正式发布：官方插件迁到 npm 公共仓 + 自建静态索引分发，客户端只认 index/index.json",
-    "索引 format 1 稳定：capabilities 由宿主从 manifest 推导，tags 走受控词表，新增 placements 落位信息",
-    "收录 6 个插件：官方基础主题集、质感美学主题集、快捷 CLI 命令台、剪贴板历史、系统监控与番茄钟、像素小搭子",
-    "发布校验改用单版本接口兜底：新包首发的包文档 CDN 延迟不再被误判成发布失败",
-    "索引部署改为 tag 触发（v*），每日 cron 兜底追新版本；条目被跳过会输出为 GitHub 注释"
+    "每个插件补真实卡片截图与配套图标（截图由沙箱 iframe 真实渲染后截取）",
+    "tag 推送自动产出可手动安装的 tgz 包与 SHA256SUMS，数量与 entries / npm 版本一一对应",
+    "新增插件明细文档 docs/plugins/*.md 与安装总览 docs/install.md，覆盖市场 / npm / 手动三种方式",
+    "索引 format 1 不变；条目被跳过会输出为 GitHub 注释"
   ],
   "artifacts": []
 }
