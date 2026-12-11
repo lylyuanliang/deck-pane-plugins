@@ -39,7 +39,7 @@ Get-FileHash .\deckpane-plugin-commands-1.0.1.tgz -Algorithm SHA256
 ### 插件目录结构
 
 ```text
-%APPDATA%\deck-pane\plugins\
+<应用安装目录>\plugins\
 └─ <插件id>\
    ├─ manifest.json   ← 必需
    ├─ icon.png        ← 可选，市场列表用

@@ -159,10 +159,10 @@ MIT，见 [LICENSE](LICENSE)。
 | npm | 开发者 | `npm install <包名>@<版本>`，再放进插件目录 | 无 | npm 自带 |
 | 手动 tgz | 离线/内网 | 到 [Releases](https://github.com/lylyuanliang/deck-pane-plugins/releases/latest) 下载 `.tgz`，解压后放进插件目录 | 无 | 对照 `SHA256SUMS.txt` |
 
-安装目录固定是用户数据目录（不需要管理员权限，升级应用不会丢）：
+插件目录是**应用安装目录下的 plugins**（三种方式都放这里；1.0.0 及以前在 %APPDATA%\deck-pane\plugins，升级后会提示一键迁移）：
 
 ```text
-%APPDATA%\deck-pane\plugins\
+<应用安装目录>\plugins\
 └─ <插件id>\          例：builtin.commands\
    ├─ manifest.json   ← 必需
    ├─ icon.png
