@@ -2,7 +2,7 @@
   "apiVersion": "1.0",
   "id": "builtin.commands",
   "name": "快捷 CLI 命令台",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Deck Pane",
   "permissions": [
     "shell.launch"

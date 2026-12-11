@@ -2,7 +2,7 @@
   "apiVersion": "1.0",
   "id": "custom.atelier-themes",
   "name": "质感美学主题集",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Deck Pane",
   "permissions": [],
   "contributes": {

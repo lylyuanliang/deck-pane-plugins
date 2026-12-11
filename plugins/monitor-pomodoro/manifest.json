@@ -2,7 +2,7 @@
   "apiVersion": "1.0",
   "id": "builtin.monitor-pomodoro",
   "name": "系统监控与番茄钟",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Deck Pane",
   "permissions": [
     "system.stats"

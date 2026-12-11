@@ -6,7 +6,7 @@
 
 | 触发 | 什么时候跑 | 用途 |
 | :--- | :--- | :--- |
-| `push` 标签 `v*` | 你打完 tag 推送 | **发布索引的显式信号**：包发完了、entry 也合了，这时才对外更新 |
+| `push` 标签 `v*` | 你打完 tag 推送 | **发布索引的显式信号**：由 `index-release.yml` 收到，再以 `--ref main` 派发下面的流程 |
 | 每日 cron（03:17 UTC / 北京 11:17） | 每天一次 | 兜底：第三方作者发新版、或你忘了打 tag |
 | `workflow_dispatch` | 手动点 Run workflow | 补跑一次（比如上次跑挂了） |
 
@@ -28,6 +28,14 @@
 - 递增判断：**MAJOR** = 索引格式或 entry 契约破坏性变更；**MINOR** = 新增插件/新增索引字段等能力扩展；**PATCH** = 只修元数据、描述、图标这类内容更新。
 - 每日 cron 自动重建索引**不需要**打 tag，也不会改版本号：版本号代表"收录与契约"的里程碑，不是每次内容变化的计数。
 - tag 用 annotated（`git tag -a v1.0.0 -m "..."`），便于回溯发布说明。
+
+## 为什么 tag 不直接部署
+
+Pages 只允许**默认分支的 workflow run** 部署。实测用 tag 触发时：
+build 任务（重建索引 → 提交 → 打包）全绿，但 `deploy` 任务**一个 step 都没跑就已 failure**——环境在 job 级别拒绝。
+
+所以 tag 只当信号：`index-release.yml` 收到 tag 后用 `gh workflow run index-generate.yml --ref main`
+重新派发，真正的部署发生在 main 上。
 
 ## 为什么不是任何 push 都部署
 

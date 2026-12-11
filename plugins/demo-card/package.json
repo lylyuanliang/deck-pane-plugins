@@ -1,6 +1,6 @@
 {
   "name": "@deckpane/demo-card",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "演示卡片",
   "type": "module",
   "license": "MIT",

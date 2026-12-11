@@ -1,6 +1,6 @@
 {
   "name": "@deckpane/plugin-monitor-pomodoro",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "CPU and memory monitor plus a 25-minute focus timer.",
   "license": "MIT",
   "author": "Deck Pane",
@@ -9,6 +9,7 @@
     "icon.png",
     "DETAIL.md",
     "dist/monitor.html",
-    "dist/pomodoro.html"
+    "dist/pomodoro.html",
+    "screenshots"
   ]
 }

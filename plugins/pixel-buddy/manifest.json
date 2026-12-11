@@ -2,9 +2,11 @@
   "apiVersion": "1.0",
   "id": "custom.pixel-buddy",
   "name": "像素小搭子 · 硬件桌宠",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Deck Pane",
-  "permissions": ["system.stats"],
+  "permissions": [
+    "system.stats"
+  ],
   "contributes": {
     "cardTypes": [
       {
@@ -12,7 +14,10 @@
         "title": "像素小搭子",
         "description": "随 CPU 与内存负载实时变换心情的像素桌宠，支持摸头互动、喝水打卡与成长升级",
         "entry": "dist/index.html",
-        "defaultSize": { "width": 288, "height": 272 },
+        "defaultSize": {
+          "width": 288,
+          "height": 272
+        },
         "configSchema": {
           "petName": {
             "type": "string",
@@ -24,10 +29,22 @@
             "title": "像素形态",
             "default": "cat",
             "options": [
-              { "label": "橘猫（暖萌）", "value": "cat" },
-              { "label": "柴犬（元气）", "value": "shiba" },
-              { "label": "赛博小机（极客）", "value": "bot" },
-              { "label": "森林史莱姆（治愈）", "value": "slime" }
+              {
+                "label": "橘猫（暖萌）",
+                "value": "cat"
+              },
+              {
+                "label": "柴犬（元气）",
+                "value": "shiba"
+              },
+              {
+                "label": "赛博小机（极客）",
+                "value": "bot"
+              },
+              {
+                "label": "森林史莱姆（治愈）",
+                "value": "slime"
+              }
             ]
           },
           "waterGoal": {
