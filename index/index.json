@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-10T09:15:34.066Z",
+  "generatedAt": "2026-12-11T01:13:36.211Z",
   "generator": "deck-pane-plugins",
   "tags": [
     {
@@ -97,6 +97,235 @@
   ],
   "plugins": [
     {
+      "name": "@deckpane/demo-card",
+      "pluginId": "custom.demo_card",
+      "title": {
+        "zh": "演示卡片",
+        "en": "Demo Card"
+      },
+      "description": {
+        "zh": "最小可用示例：演示 sandbox 卡片、主题令牌与 storage 持久化。",
+        "en": "Minimal example plugin showing sandbox cards, theme tokens and storage."
+      },
+      "author": "lylyuanliang",
+      "maintainer": "lylyuanliang",
+      "repository": "https://github.com/lylyuanliang/deck-pane-plugins/tree/main/plugins/demo-card",
+      "license": "MIT",
+      "tags": [
+        "dev",
+        "ui"
+      ],
+      "keywords": [
+        "demo",
+        "template",
+        "example"
+      ],
+      "icon": "icon.png",
+      "screenshots": [],
+      "capabilities": [
+        "card"
+      ],
+      "placements": [
+        "auto"
+      ],
+      "apiVersion": "1.0",
+      "permissions": [],
+      "contributes": {
+        "themes": 0,
+        "cardTypes": 1
+      },
+      "hostRequires": "*",
+      "defaultVersion": "0.1.0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishedAt": null,
+          "integrity": "sha512-/8hhro/pr5p/c9f+3xMfvn4F1XgARWLwZ8tFUhHyc5ZYL4C3QeS7eKCf/kiJc5PJP5pCBbLrxAM2xyWu2bbNNg==",
+          "tarball": "https://registry.npmjs.org/@deckpane/demo-card/-/demo-card-0.1.0.tgz",
+          "deprecated": false,
+          "permissions": [],
+          "pluginId": "custom.demo_card"
+        }
+      ],
+      "yanked": false
+    },
+    {
+      "name": "@deckpane/plugin-clipboard",
+      "pluginId": "builtin.clipboard",
+      "title": {
+        "zh": "剪贴板历史",
+        "en": "Clipboard History"
+      },
+      "description": {
+        "zh": "文本与图片历史管理、关键字搜索、星标置顶与自动配额清理。",
+        "en": "Text and image clipboard history with search, pinning and quota cleanup."
+      },
+      "author": "lylyuanliang",
+      "maintainer": "lylyuanliang",
+      "repository": "https://github.com/lylyuanliang/deck-pane-plugins/tree/main/plugins/clipboard",
+      "license": "MIT",
+      "tags": [
+        "tools",
+        "usage"
+      ],
+      "keywords": [
+        "clipboard",
+        "history",
+        "paste"
+      ],
+      "icon": "icon.png",
+      "screenshots": [],
+      "capabilities": [
+        "card"
+      ],
+      "placements": [
+        "auto"
+      ],
+      "apiVersion": "1.0",
+      "permissions": [
+        "clipboard.read",
+        "clipboard.write",
+        "fs.read"
+      ],
+      "contributes": {
+        "themes": 0,
+        "cardTypes": 1
+      },
+      "hostRequires": "*",
+      "defaultVersion": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishedAt": "2026-12-11T01:10:05.433Z",
+          "integrity": "sha512-m3qim+/MV+S2/2JqPgLFx9SPUPFZomztgkGN0gw1Ti7dcC629cSFa/7oS8KWrt1uWlUYbUK3KhrBs+pztPHw1A==",
+          "tarball": "https://registry.npmjs.org/@deckpane/plugin-clipboard/-/plugin-clipboard-1.0.0.tgz",
+          "deprecated": false,
+          "permissions": [
+            "clipboard.read",
+            "clipboard.write",
+            "fs.read"
+          ],
+          "pluginId": "builtin.clipboard"
+        }
+      ],
+      "yanked": false
+    },
+    {
+      "name": "@deckpane/plugin-commands",
+      "pluginId": "builtin.commands",
+      "title": {
+        "zh": "快捷命令台",
+        "en": "Quick Commands"
+      },
+      "description": {
+        "zh": "常用命令静默预览末尾 20 行输出，或一键在终端打开。",
+        "en": "Run saved commands and preview the last 20 lines, or open them in a terminal."
+      },
+      "author": "lylyuanliang",
+      "maintainer": "lylyuanliang",
+      "repository": "https://github.com/lylyuanliang/deck-pane-plugins/tree/main/plugins/commands",
+      "license": "MIT",
+      "tags": [
+        "tools",
+        "dev"
+      ],
+      "keywords": [
+        "cli",
+        "shell",
+        "command"
+      ],
+      "icon": "icon.png",
+      "screenshots": [],
+      "capabilities": [
+        "card"
+      ],
+      "placements": [
+        "auto"
+      ],
+      "apiVersion": "1.0",
+      "permissions": [
+        "shell.launch"
+      ],
+      "contributes": {
+        "themes": 0,
+        "cardTypes": 1
+      },
+      "hostRequires": "*",
+      "defaultVersion": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishedAt": null,
+          "integrity": "sha512-WMHDvExOuB0eBiCcSGcxuO3P45ELvahiIzXms28qFPCkPbBnFg/BkmbKAOUib2mwuidF6CJYrwMDW7hP8uu6rA==",
+          "tarball": "https://registry.npmjs.org/@deckpane/plugin-commands/-/plugin-commands-1.0.0.tgz",
+          "deprecated": false,
+          "permissions": [
+            "shell.launch"
+          ],
+          "pluginId": "builtin.commands"
+        }
+      ],
+      "yanked": false
+    },
+    {
+      "name": "@deckpane/plugin-monitor-pomodoro",
+      "pluginId": "builtin.monitor-pomodoro",
+      "title": {
+        "zh": "系统监控与番茄钟",
+        "en": "System Monitor & Pomodoro"
+      },
+      "description": {
+        "zh": "CPU 与内存占用监控，外加 25 分钟沉浸式专注计时。",
+        "en": "CPU and memory monitor plus a 25-minute focus timer."
+      },
+      "author": "lylyuanliang",
+      "maintainer": "lylyuanliang",
+      "repository": "https://github.com/lylyuanliang/deck-pane-plugins/tree/main/plugins/monitor-pomodoro",
+      "license": "MIT",
+      "tags": [
+        "tools",
+        "usage"
+      ],
+      "keywords": [
+        "monitor",
+        "cpu",
+        "pomodoro",
+        "focus"
+      ],
+      "icon": "icon.png",
+      "screenshots": [],
+      "capabilities": [
+        "card"
+      ],
+      "placements": [
+        "auto"
+      ],
+      "apiVersion": "1.0",
+      "permissions": [
+        "system.stats"
+      ],
+      "contributes": {
+        "themes": 0,
+        "cardTypes": 2
+      },
+      "hostRequires": "*",
+      "defaultVersion": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishedAt": null,
+          "integrity": "sha512-3Y//Nb1wwqKJXFv8hZ3r7TtWANZidJKc97u8vZKj7w6wLNifI5w6VMWWFf1ctZbmmp/iG2CEgQpsvs1AwfDjMA==",
+          "tarball": "https://registry.npmjs.org/@deckpane/plugin-monitor-pomodoro/-/plugin-monitor-pomodoro-1.0.0.tgz",
+          "deprecated": false,
+          "permissions": [
+            "system.stats"
+          ],
+          "pluginId": "builtin.monitor-pomodoro"
+        }
+      ],
+      "yanked": false
+    },
+    {
       "name": "@deckpane/themes-atelier",
       "pluginId": "custom.atelier-themes",
       "title": {
@@ -127,6 +356,7 @@
       "capabilities": [
         "theme"
       ],
+      "placements": [],
       "apiVersion": "1.0",
       "permissions": [],
       "contributes": {

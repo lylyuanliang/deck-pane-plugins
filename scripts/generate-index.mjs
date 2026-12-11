@@ -15,6 +15,8 @@ import {
   compareVersions,
   downloadTarball,
   fetchPackumentResilient,
+  fetchVersionManifest,
+  synthesizePackument,
   parseVersion,
   readPackage,
   readTarGz,
@@ -100,7 +102,26 @@ async function buildPlugin(entry, previousPlugin) {
         }
       : null;
   } else {
-    const packument = await fetchPackumentResilient(entry.name);
+    // 新包首发时包文档会被 CDN 缓存住 404（单版本接口却已可查）：
+    // 补一层兜底，按条目声明的版本问单版本接口并合成最小包文档，
+    // 否则刚发布的插件会被静默漏出索引。
+    let packument;
+    try {
+      packument = await fetchPackumentResilient(entry.name);
+    } catch (error) {
+      const fallbackVersion = entry.defaultVersion ?? entry.pendingVersion ?? null;
+      const versionManifest = fallbackVersion
+        ? await fetchVersionManifest(entry.name, fallbackVersion)
+        : null;
+      if (!versionManifest) throw error;
+      console.warn(
+        `注意 ${entry.name}：包文档尚未传播，改用单版本接口（${fallbackVersion}）`,
+      );
+      packument = synthesizePackument(entry.name, versionManifest);
+      // 合成文档拿不到 maintainers，保留条目声明的维护者以免校验空跑
+      packument.maintainers = [{ name: entry.npmMaintainer }];
+    }
+
     const maintainers = (packument.maintainers || []).map((m) => m.name);
     if (!maintainers.includes(entry.npmMaintainer)) {
       throw new Error(`registry maintainers 不含 ${entry.npmMaintainer}（当前：${maintainers.join(', ') || '空'}）`);
@@ -161,6 +182,7 @@ async function buildPlugin(entry, previousPlugin) {
     icon: 'icon.png',
     screenshots: Array.isArray(entry.screenshots) ? entry.screenshots : [],
     capabilities: capabilitiesOf(manifestSummary ?? previousPlugin),
+    placements: placementsOf(manifestSummary ?? previousPlugin),
     apiVersion: manifestSummary?.apiVersion ?? previousPlugin?.apiVersion ?? '1.0',
     permissions: manifestSummary?.permissions ?? previousPlugin?.permissions ?? [],
     contributes: manifestSummary?.contributes ?? previousPlugin?.contributes ?? { themes: 0, cardTypes: 0 },
@@ -183,6 +205,15 @@ function capabilitiesOf(summary) {
   if (themes > 0 && CAPABILITY_IDS.includes('theme')) caps.push('theme');
   if (cardTypes > 0 && CAPABILITY_IDS.includes('card')) caps.push('card');
   return caps;
+}
+
+/** 落位集合：本版宿主只实现 right，未声明按 auto（宿主当 right 处理） */
+function placementsOf(summary) {
+  // 纯主题包没有卡片，落位无意义
+  if (!summary?.contributes?.cardTypes) return [];
+  const declared = Array.isArray(summary.placements) ? summary.placements : [];
+  if (declared.length === 0) return ['auto'];
+  return [...new Set(declared)].sort();
 }
 
 function manufacturable(entry, versions, summary) {

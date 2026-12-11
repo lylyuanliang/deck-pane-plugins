@@ -51,10 +51,51 @@ export async function fetchPackumentResilient(name, { timeoutMs = 20000 } = {}) 
   } catch (error) {
     if (!/HTTP 404/.test(error.message)) throw error;
     const abbr = await fetchPackument(name, { abbreviated: true, timeoutMs });
-    return { ...abbr, time: {}, partial: true };
+    // abbr 文档（npm install 用的那份）不含 maintainers，会误伤"维护者校验"；
+    // 从最新版本文档里补回来（版本文档带 maintainers 与 _npmUser）。
+    let maintainers = abbr.maintainers;
+    if (!Array.isArray(maintainers) || maintainers.length === 0) {
+      const latest = abbr['dist-tags']?.latest;
+      if (latest) {
+        const versionManifest = await fetchVersionManifest(name, latest, { timeoutMs });
+        if (versionManifest) {
+          maintainers =
+            versionManifest.maintainers ??
+            (versionManifest._npmUser ? [{ name: versionManifest._npmUser.name }] : []);
+        }
+      }
+    }
+    return { ...abbr, maintainers, time: {}, partial: true };
   }
 }
 
+/**
+ * 读单版本文档（`/pkg/ver`）。新包首发时包文档（packument）会被 CDN 缓存住 404，
+ * 但单版本接口通常已经可查——用它兜底判断"到底发没发出去"。
+ *
+ * 返回 null 表示该版本确实还没有（404）。
+ */
+export async function fetchVersionManifest(name, version, { timeoutMs = 20000 } = {}) {
+  const res = await fetch(versionUrl(name, version), {
+    headers: { accept: 'application/json' },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`${name}@${version}: registry 返回 HTTP ${res.status}`);
+  return res.json();
+}
+
+/** 用单版本文档合成一个最小 packument，供包文档还没传播时继续生成索引 */
+export function synthesizePackument(name, versionManifest) {
+  const version = versionManifest.version;
+  return {
+    name,
+    'dist-tags': { latest: version },
+    versions: { [version]: versionManifest },
+    time: {},
+    partial: true,
+  };
+}
 /** 下载 tarball，返回 Buffer；超过 maxBytes 直接失败，避免拉爆磁盘 */export async function downloadTarball(url, { maxBytes = 64 * 1024 * 1024, timeoutMs = 60000 } = {}) {
   const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
   if (!res.ok) throw new Error(`tarball 下载失败: HTTP ${res.status} ${url}`);

@@ -15,7 +15,12 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { compareVersions, fetchPackument, parseVersion } from './lib/registry.mjs';
+import {
+  compareVersions,
+  fetchPackument,
+  fetchVersionManifest,
+  parseVersion,
+} from './lib/registry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -66,6 +71,16 @@ function publish(pkg) {
  */
 async function verifyPublished(pkg, attempts = 8, delayMs = 5000) {
   for (let i = 1; i <= attempts; i += 1) {
+    // 新包首发时包文档会被 CDN 缓存住 404，而单版本接口已经可查；
+    // 先用单版本接口确认，别把"发布成功但索引没跟上"误报成失败。
+    try {
+      const versionManifest = await fetchVersionManifest(pkg.name, pkg.version);
+      if (versionManifest) {
+        return { ok: true, note: '包文档尚未传播，单版本接口已可查' };
+      }
+    } catch {
+      // 单版本接口异常时继续走包文档判断
+    }
     try {
       const packument = await fetchPackument(pkg.name);
       if (Object.keys(packument.versions || {}).includes(pkg.version)) {

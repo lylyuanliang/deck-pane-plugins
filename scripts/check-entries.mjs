@@ -24,6 +24,8 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
 const USE_NETWORK = args.has('--network');
+// 包还没发布时（首发前的本地预检），把 registry 404 降级成警告而不是硬失败
+const ALLOW_UNPUBLISHED = args.has('--allow-unpublished');
 
 const errors = [];
 const warnings = [];
@@ -122,7 +124,12 @@ async function main() {
       try {
         await checkPackage(entry);
       } catch (error) {
-        errors.push(`${file}: ${error.message}`);
+        // 首发前的本地预检：包里还没发布，404 只算待发布，不当作失败
+        if (ALLOW_UNPUBLISHED && /HTTP 404/.test(String(error.message))) {
+          warnings.push(`${file}: ${error.message}（--allow-unpublished，视为待发布）`);
+        } else {
+          errors.push(`${file}: ${error.message}`);
+        }
       }
     }
   }

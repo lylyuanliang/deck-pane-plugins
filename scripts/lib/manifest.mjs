@@ -71,6 +71,14 @@ export function validateManifest(manifest) {
     if (rendering === 'sandbox' && (typeof card?.entry !== 'string' || !card.entry.trim())) {
       errors.push(`cardTypes[${index}] 是沙箱卡片，必须声明 entry（例如 dist/index.html）`);
     }
+    // placement：本版宿主只实现 right，left / auto 是预留值；
+    // 写 left 不算错误，但要提醒作者当前会按 right 落地
+    const placement = card?.placement ?? 'auto';
+    if (!['right', 'left', 'auto'].includes(placement)) {
+      errors.push(`cardTypes[${index}].placement 只能是 right / left / auto（当前是 ${placement}）`);
+    } else if (placement === 'left') {
+      warnings.push(`cardTypes[${index}].placement = left 目前宿主只支持 right，实际会落在右栏`);
+    }
     const size = card?.defaultSize;
     if (!size || !Number.isFinite(size.width) || !Number.isFinite(size.height) || size.width <= 0 || size.height <= 0) {
       errors.push(`cardTypes[${index}].defaultSize 必须包含正数的 width 与 height`);
@@ -90,6 +98,10 @@ export function validateManifest(manifest) {
       permissions: [...new Set(permissions)].sort(),
       contributes: { themes: themes.length, cardTypes: cardTypes.length },
       uniqueCards: cardTypes.filter((c) => c?.unique === true).map((c) => c.typeId),
+      // 去重后的落位集合；没写就是 auto（宿主按 right 处理）
+      placements: [
+        ...new Set(cardTypes.map((card) => card?.placement ?? 'auto')),
+      ].sort(),
     },
   };
 }
