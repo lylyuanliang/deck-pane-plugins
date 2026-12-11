@@ -23,7 +23,7 @@ npm install @deckpane/plugin-monitor-pomodoro@1.0.1
 npm install @deckpane/themes-atelier@1.0.1
 ```
 
-装完把包目录放进 `%APPDATA%\deck-pane\plugins\<插件id>\`。
+装完把包目录放进 `<应用安装目录>\plugins\<插件id>\`（与市场安装同一位置；1.0.0 及以前在 `%APPDATA%\deck-pane\plugins`，升级后首次启动会自动迁移）。
 
 ## 手动安装
 
