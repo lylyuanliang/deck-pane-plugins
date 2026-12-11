@@ -7,14 +7,13 @@ on:
     - cron: '17 3 * * *'
   workflow_dispatch:
   push:
-    # 发布索引的显式信号：打完 tag 才知道该对外更新了。
-    # 这与 deck-pane 的发版规则一致：正式发布用 vX.Y.Z（3 段语义化）。
-    tags: ['v*']
+    branches: [main]
 
-# 为什么不用 push branches：
-# 索引内容 = 仓库里的 entries + npm 上的当前状态。合并 PR 时新插件往往还没发布，
-# 那时部署会静默跳过该插件（日志 warning、job 绿）。改成 tag 触发后，
-# 时机由「发布完成」决定，cron 继续兜住第三方发新版与忘记打 tag 的情况。
+# 为什么这里必须是 main 而不是 tag：
+# Pages 部署只允许默认分支的 workflow run —— 实测用 tag 触发时 build 全绿，
+# 但 deploy 任务一个 step 都没跑就 failure（环境在 job 级别被拒）。
+# 所以 tag 只作为「发布的显式信号」：它由 index-release.yml 收到，
+# 再以 --ref main 重新派发本 workflow，部署就落在合法分支上。
 
 permissions:
   contents: write

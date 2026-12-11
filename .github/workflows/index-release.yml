@@ -1,0 +1,34 @@
+name: 发布索引（tag 信号）
+
+# 设计说明：
+# Pages 只允许**默认分支的 workflow run** 部署 —— 实测 tag 触发时
+# 「生成并发布索引」的 build 全绿，deploy 任务在 job 级别被拒（一个 step 都没跑）。
+# 所以 tag 不做部署，只作为「发布完成」的显式信号：收到后以 --ref main
+# 重新派发真正的生成+部署流程，部署就落在合法分支上。
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: index-release
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 派发「生成并发布索引」到 main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          echo "tag=$TAG"
+          gh workflow run index-generate.yml \
+            --repo "$GITHUB_REPOSITORY" \
+            --ref main
+          echo "已派发，查看 Actions → 生成并发布索引"
