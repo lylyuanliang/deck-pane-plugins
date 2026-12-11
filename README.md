@@ -113,6 +113,7 @@ npm run index      # 拉 registry 元数据，重建 index/index.json 与 PLUGIN
 | `npm run new -- --name <目录名> --kind card\|theme` | 新建官方插件骨架 |
 | `npm run check` | 校验 `entries/` 全部条目（不联网的部分） |
 | `npm run index` | 联网重建索引与插件一览 |
+| `npm run check:pending` | 首发前预检：包还没发布时把 registry 404 降级为警告 |
 | `npm run index:offline` | 不联网，只按清单重建索引骨架（调试用） |
 | `npm run build -w @deckpane/<包>` | 构建某个卡片插件 |
 | `npm run publish:changed` | 对比 registry，列出「需要发布」的包（不发布） |

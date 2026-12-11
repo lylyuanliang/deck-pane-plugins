@@ -66,6 +66,7 @@
 | `title` / `description` | 本地化展示文案，来自 `entries/` |
 | `capabilities` | **能力**，由宿主从包内 `contributes` 推导（`theme` / `card`），作者不能自述。决定装完去哪、是否进沙箱、卸载影响面 |
 | `tags` | **标签**，作者填写、维护者可改，1~5 个。只用于搜索与筛选，不参与任何路由判断 |
+| `placements` | **落位集合**（`right` / `left` / `auto`）。本版宿主只实现 `right`，未声明按 `auto` 处理；纯主题包为空数组 |
 | `icon` / `screenshots` | **包内相对路径**。客户端按 `<CDN>/<name>@<version>/<path>` 取（默认 jsDelivr，失败回退 npmmirror 的文件服务），不依赖我们托管图片 |
 | `apiVersion` | 包内清单的协议版本 |
 | `permissions` | 该插件声明的权限**并集**，用于安装前提示 |

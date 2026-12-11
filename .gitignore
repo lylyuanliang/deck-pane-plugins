@@ -11,3 +11,9 @@ index/.cache/
 *.log
 
 .DS_Store
+
+# 例外：官方迁移包没有构建步骤，dist 里就是宿主加载的入口，必须随仓库提交
+!plugins/commands/dist/
+!plugins/clipboard/dist/
+!plugins/monitor-pomodoro/dist/
+!plugins/*/dist/*.html

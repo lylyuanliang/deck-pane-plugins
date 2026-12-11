@@ -16,6 +16,7 @@
     "index": "node scripts/generate-index.mjs",
     "index:offline": "node scripts/generate-index.mjs --offline",
     "new": "node scripts/new-plugin.mjs",
-    "publish:changed": "node scripts/publish-changed.mjs"
+    "publish:changed": "node scripts/publish-changed.mjs",
+    "check:pending": "node scripts/check-entries.mjs --network --allow-unpublished"
   }
 }
