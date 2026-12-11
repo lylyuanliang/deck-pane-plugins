@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
   push:
     # 发布索引的显式信号：打完 tag 才知道该对外更新了。
-    # 这样「合并 PR」不会提前部署一份缺项的索引。
-    tags: ['index-v*']
+    # 这与 deck-pane 的发版规则一致：正式发布用 vX.Y.Z（3 段语义化）。
+    tags: ['v*']
 
 # 为什么不用 push branches：
 # 索引内容 = 仓库里的 entries + npm 上的当前状态。合并 PR 时新插件往往还没发布，

@@ -6,7 +6,7 @@
 
 | 触发 | 什么时候跑 | 用途 |
 | :--- | :--- | :--- |
-| `push` 标签 `index-v*` | 你打完 tag 推送 | **发布索引的显式信号**：包发完了、entry 也合了，这时才对外更新 |
+| `push` 标签 `v*` | 你打完 tag 推送 | **发布索引的显式信号**：包发完了、entry 也合了，这时才对外更新 |
 | 每日 cron（03:17 UTC / 北京 11:17） | 每天一次 | 兜底：第三方作者发新版、或你忘了打 tag |
 | `workflow_dispatch` | 手动点 Run workflow | 补跑一次（比如上次跑挂了） |
 
@@ -18,11 +18,16 @@
 ```text
 ① 发布 npm 包            npm run publish:changed -- --yes      （或 npm publish -w <包>）
 ② 合并 entry / 推送提交   git push origin main
-③ 打 tag 并推送           git tag index-20261211 && git push origin index-20261211
+③ 打 tag 并推送           git tag v1.0.1 && git push origin v1.0.1
 ④ 等 1~2 分钟            Actions「生成并发布索引」跑完，线上索引随即更新
 ```
 
-tag 名只需匹配 `index-v*`，建议用日期便于回溯。
+## 版本号规则（与 deck-pane 一致）
+
+- 正式发布用 **`vX.Y.Z` 三段语义化**，与本仓库 `version.json`（以及根 `package.json`）的 `version` 保持一致。
+- 递增判断：**MAJOR** = 索引格式或 entry 契约破坏性变更；**MINOR** = 新增插件/新增索引字段等能力扩展；**PATCH** = 只修元数据、描述、图标这类内容更新。
+- 每日 cron 自动重建索引**不需要**打 tag，也不会改版本号：版本号代表"收录与契约"的里程碑，不是每次内容变化的计数。
+- tag 用 annotated（`git tag -a v1.0.0 -m "..."`），便于回溯发布说明。
 
 ## 为什么不是任何 push 都部署
 
