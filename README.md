@@ -149,6 +149,39 @@ npm run index      # 拉 registry 元数据，重建 index/index.json 与 PLUGIN
 
 MIT，见 [LICENSE](LICENSE)。
 
+<!-- install-methods:start -->
+
+## 安装方式（三种，选一种即可）
+
+| 方式 | 适合谁 | 怎么装 | 自动更新 | 完整性校验 |
+| :--- | :--- | :--- | :--- | :--- |
+| 插件市场（推荐） | 绝大多数用户 | Deck Pane → 设置 → 插件管理 → 发现 → 搜索 → 安装 | 有提醒，需手动点 | sha512 |
+| npm | 开发者 | `npm install <包名>@<版本>`，再放进插件目录 | 无 | npm 自带 |
+| 手动 tgz | 离线/内网 | 到 [Releases](https://github.com/lylyuanliang/deck-pane-plugins/releases/latest) 下载 `.tgz`，解压后放进插件目录 | 无 | 对照 `SHA256SUMS.txt` |
+
+安装目录固定是用户数据目录（不需要管理员权限，升级应用不会丢）：
+
+```text
+%APPDATA%\deck-pane\plugins\
+└─ <插件id>\          例：builtin.commands\
+   ├─ manifest.json   ← 必需
+   ├─ icon.png
+   └─ dist\
+```
+
+放好后回应用 → 设置 → 插件管理 → 热重载插件（或重启）。
+
+示例（快捷命令台）：
+
+```powershell
+npm install @deckpane/plugin-commands@1.0.1
+# 手动：https://github.com/lylyuanliang/deck-pane-plugins/releases/latest/download/deckpane-plugin-commands-1.0.1.tgz
+```
+
+每个插件的版本、权限、可配置项与直链见下方明细或 [docs/install.md](docs/install.md)。
+
+<!-- install-methods:end -->
+
 <!-- plugins-docs:start -->
 
 ## 插件明细

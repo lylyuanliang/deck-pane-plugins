@@ -208,9 +208,65 @@ function renderInstallDoc(plugins) {
   ].join('\n');
 }
 
+/** README 里的「三种安装方式」段落：与明细表一样由脚本刷新，避免文档和实现脱节 */
+function renderReadmeInstallSection(plugins) {
+  const start = '<!-- install-methods:start -->';
+  const end = '<!-- install-methods:end -->';
+  // 示例取随便一个有卡片的插件即可，这里固定用命令台，读起来最直观
+  const sample = plugins.find((item) => item.pluginId === "builtin.commands") ?? plugins[0];
+  return [
+    start,
+    '',
+    '## 安装方式（三种，选一种即可）',
+    '',
+    '| 方式 | 适合谁 | 怎么装 | 自动更新 | 完整性校验 |',
+    '| :--- | :--- | :--- | :--- | :--- |',
+    '| 插件市场（推荐） | 绝大多数用户 | Deck Pane → 设置 → 插件管理 → 发现 → 搜索 → 安装 | 有提醒，需手动点 | sha512 |',
+    '| npm | 开发者 | `npm install <包名>@<版本>`，再放进插件目录 | 无 | npm 自带 |',
+    '| 手动 tgz | 离线/内网 | 到 [Releases](https://github.com/lylyuanliang/deck-pane-plugins/releases/latest) 下载 `.tgz`，解压后放进插件目录 | 无 | 对照 `SHA256SUMS.txt` |',
+    '',
+    '安装目录固定是用户数据目录（不需要管理员权限，升级应用不会丢）：',
+    '',
+    '```text',
+    '%APPDATA%\\deck-pane\\plugins\\',
+    '└─ <插件id>\\          例：' + `builtin.commands\\`,
+    '   ├─ manifest.json   ← 必需',
+    '   ├─ icon.png',
+    '   └─ dist\\',
+    '```',
+    '',
+    '放好后回应用 → 设置 → 插件管理 → 热重载插件（或重启）。',
+    '',
+    '示例（' + sample.title + '）：',
+    '',
+    '```powershell',
+    `npm install ${sample.name}@${sample.version}`,
+    `# 手动：https://github.com/lylyuanliang/deck-pane-plugins/releases/latest/download/${sample.name.replace(/^@/, '').replace('/', '-')}-${sample.version}.tgz`,
+    '```',
+    '',
+    '每个插件的版本、权限、可配置项与直链见下方明细或 [docs/install.md](docs/install.md)。',
+    '',
+    end,
+  ].join('\n');
+}
 function refreshReadme(plugins) {
   const readmePath = path.join(ROOT, 'README.md');
   if (!fs.existsSync(readmePath)) return;
+  let installText = fs.readFileSync(readmePath, 'utf8');
+  const installSection = renderReadmeInstallSection(plugins);
+  const iStart = '<!-- install-methods:start -->';
+  const iEnd = '<!-- install-methods:end -->';
+  if (installText.includes(iStart) && installText.includes(iEnd)) {
+    installText = installText.replace(new RegExp(`${iStart}[\\s\\S]*?${iEnd}`), installSection);
+  } else {
+    // 放在「插件明细」段之前；没有明细段就追加到末尾
+    const docsStart = '<!-- plugins-docs:start -->';
+    installText = installText.includes(docsStart)
+      ? installText.replace(docsStart, `${installSection}\n\n${docsStart}`)
+      : `${installText.trimEnd()}\n\n${installSection}\n`;
+  }
+  fs.writeFileSync(readmePath, installText, 'utf8');
+
   const start = '<!-- plugins-docs:start -->';
   const end = '<!-- plugins-docs:end -->';
   const table = [
