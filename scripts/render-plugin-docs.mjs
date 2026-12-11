@@ -64,6 +64,7 @@ function renderPluginDoc({ entry, manifest, version, detailMarkdown, slug }) {
   const npmPage = `https://www.npmjs.com/package/${entry.name}/v/${version}`;
   const cardTypes = manifest.contributes?.cardTypes ?? [];
   const themes = manifest.contributes?.themes ?? [];
+  const orb = manifest.contributes?.orb ?? null;
   const permissions = manifest.permissions ?? [];
 
   const lines = [
@@ -79,7 +80,7 @@ function renderPluginDoc({ entry, manifest, version, detailMarkdown, slug }) {
     `| 作者 | ${entry.author ?? manifest.author ?? entry.npmMaintainer} |`,
     `| 标签 | ${(entry.tags ?? []).join('、') || '-'} |`,
     `| 权限 | ${permissions.length === 0 ? '无' : permissions.map((p) => `\`${p}\``).join('、')} |`,
-    `| 能力 | ${[themes.length > 0 ? `主题 ×${themes.length}` : '', cardTypes.length > 0 ? `卡片 ×${cardTypes.length}` : ''].filter(Boolean).join('、') || '-'} |`,
+    `| 能力 | ${[themes.length > 0 ? `主题 ×${themes.length}` : '', cardTypes.length > 0 ? `卡片 ×${cardTypes.length}` : '', orb ? '悬浮球 ×1' : ''].filter(Boolean).join('、') || '-'} |`,
     '',
     '## 三种安装方式',
     '',
@@ -137,6 +138,23 @@ function renderPluginDoc({ entry, manifest, version, detailMarkdown, slug }) {
       lines.push(`| \`${theme.id}\` | ${theme.name ?? '-'} |`);
     }
     lines.push('');
+  }
+
+  if (orb) {
+    lines.push(
+      '## 悬浮球皮肤',
+      '',
+      '纯 HTML + CSS 皮肤，行为由宿主按绑定挂载（不支持 JavaScript）。',
+      '',
+      '| 项 | 值 |',
+      '| :--- | :--- |',
+      `| 皮肤 id | \`${orb.id ?? '-'}\` |`,
+      `| 名称 | ${orb.name ?? '-'} |`,
+      `| HTML 模板 | \`${orb.entry ?? '-'}\` |`,
+      `| 样式 | ${orb.css ? `\`${orb.css}\`` : '-'} |`,
+      `| 令牌 | ${orb.tokens ? `\`${orb.tokens}\`` : '-'} |`,
+      '',
+    );
   }
 
   if (detailMarkdown.trim()) {

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-11T03:41:27.820Z",
+  "generatedAt": "2026-12-11T15:31:05.171Z",
   "generator": "deck-pane-plugins",
   "tags": [
     {
@@ -134,7 +134,8 @@
       "permissions": [],
       "contributes": {
         "themes": 0,
-        "cardTypes": 1
+        "cardTypes": 1,
+        "orb": 0
       },
       "hostRequires": "*",
       "defaultVersion": "0.1.1",
@@ -147,6 +148,60 @@
           "deprecated": false,
           "permissions": [],
           "pluginId": "custom.demo_card"
+        }
+      ],
+      "yanked": false
+    },
+    {
+      "name": "@deckpane/orb-radial",
+      "pluginId": "deckpane.orb-radial",
+      "title": {
+        "zh": "环形菜单悬浮球",
+        "en": "Radial Orb Menu"
+      },
+      "description": {
+        "zh": "五个动作散开成环、右侧堆叠工作区页卡的悬浮球皮肤，跟随明暗主题与卡片透明度。",
+        "en": "An orb skin with five radial actions and a stacked workspace page panel, following the active theme."
+      },
+      "author": "Deck Pane",
+      "maintainer": "lylyuanliang",
+      "repository": "https://github.com/lylyuanliang/deck-pane-plugins/tree/main/plugins/orb-radial",
+      "license": "MIT",
+      "tags": [
+        "theme",
+        "ui",
+        "minimal"
+      ],
+      "keywords": [
+        "orb",
+        "radial",
+        "launcher",
+        "skin"
+      ],
+      "icon": "icon.png",
+      "screenshots": [],
+      "capabilities": [
+        "orb"
+      ],
+      "placements": [],
+      "apiVersion": "1.0",
+      "permissions": [],
+      "contributes": {
+        "themes": 0,
+        "cardTypes": 0,
+        "orb": 1
+      },
+      "hostRequires": "*",
+      "defaultVersion": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishedAt": "2026-12-11T15:29:07.920Z",
+          "integrity": "sha512-/NRs1wGpgXGpisBn8foGvv5lutf5FdztkXgHB3hpOW6pFcamz7lZinYpGgFsoL835RAS/NXHPuTmHOy5ujzkVw==",
+          "tarball": "https://registry.npmjs.org/@deckpane/orb-radial/-/orb-radial-1.0.0.tgz",
+          "deprecated": false,
+          "permissions": [],
+          "pluginId": "deckpane.orb-radial"
         }
       ],
       "yanked": false
@@ -194,7 +249,8 @@
       ],
       "contributes": {
         "themes": 0,
-        "cardTypes": 1
+        "cardTypes": 1,
+        "orb": 0
       },
       "hostRequires": "*",
       "defaultVersion": "1.0.1",
@@ -255,7 +311,8 @@
       ],
       "contributes": {
         "themes": 0,
-        "cardTypes": 1
+        "cardTypes": 1,
+        "orb": 0
       },
       "hostRequires": "*",
       "defaultVersion": "1.0.1",
@@ -316,7 +373,8 @@
       ],
       "contributes": {
         "themes": 0,
-        "cardTypes": 1
+        "cardTypes": 1,
+        "orb": 0
       },
       "hostRequires": "*",
       "defaultVersion": "1.0.1",
@@ -376,7 +434,8 @@
       ],
       "contributes": {
         "themes": 0,
-        "cardTypes": 2
+        "cardTypes": 2,
+        "orb": 0
       },
       "hostRequires": "*",
       "defaultVersion": "1.0.1",
@@ -433,7 +492,8 @@
       "permissions": [],
       "contributes": {
         "themes": 4,
-        "cardTypes": 0
+        "cardTypes": 0,
+        "orb": 0
       },
       "hostRequires": "*",
       "defaultVersion": "1.0.1",

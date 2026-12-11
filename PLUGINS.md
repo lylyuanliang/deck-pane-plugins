@@ -5,6 +5,7 @@
 | 插件 | 能力 | 标签 | 版本 | 说明 | npm 包 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 演示卡片 | card | dev、ui | 0.1.1 | 最小可用示例：演示 sandbox 卡片、主题令牌与 storage 持久化。 | `@deckpane/demo-card` |
+| 环形菜单悬浮球 | orb | theme、ui、minimal | 1.0.0 | 五个动作散开成环、右侧堆叠工作区页卡的悬浮球皮肤，跟随明暗主题与卡片透明度。 | `@deckpane/orb-radial` |
 | 像素小搭子 · 硬件桌宠 | card | fun、usage | 1.0.1 | 随 CPU 与内存负载实时变换心情的像素桌宠，支持摸头互动、喝水打卡与成长升级。 | `@deckpane/pixel-buddy` |
 | 剪贴板历史速览卡 | card | tools、usage | 1.0.1 | 文本与图片历史管理、关键字搜索、星标置顶与自动配额清理。 | `@deckpane/plugin-clipboard` |
 | 快捷 CLI 命令台 | card | tools、dev | 1.0.1 | 常用命令静默预览末尾 20 行输出，或一键在终端打开。 | `@deckpane/plugin-commands` |

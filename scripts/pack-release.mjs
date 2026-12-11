@@ -151,6 +151,11 @@ async function main() {
       }
     }
 
+    const capabilities = [];
+    if (manifest.contributes?.themes?.length) capabilities.push('theme');
+    if (manifest.contributes?.cardTypes?.length) capabilities.push('card');
+    if (manifest.contributes?.orb) capabilities.push('orb');
+
     packed.push({
       name: entry.name,
       version: found.pkg.version,
@@ -159,7 +164,7 @@ async function main() {
       file: path.basename(tarball),
       size: fs.statSync(tarball).size,
       slug: found.slug,
-      capabilities: manifest.contributes?.themes?.length ? 'theme' : 'card',
+      capabilities: capabilities.join('+') || 'card',
     });
   }
 
