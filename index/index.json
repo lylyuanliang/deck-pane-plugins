@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-11T02:24:39.796Z",
+  "generatedAt": "2026-12-11T02:47:38.982Z",
   "generator": "deck-pane-plugins",
   "tags": [
     {
@@ -145,6 +145,66 @@
           "deprecated": false,
           "permissions": [],
           "pluginId": "custom.demo_card"
+        }
+      ],
+      "yanked": false
+    },
+    {
+      "name": "@deckpane/pixel-buddy",
+      "pluginId": "custom.pixel-buddy",
+      "title": {
+        "zh": "像素小搭子 · 硬件桌宠",
+        "en": "Pixel Buddy"
+      },
+      "description": {
+        "zh": "随 CPU 与内存负载实时变换心情的像素桌宠，支持摸头互动、喝水打卡与成长升级。",
+        "en": "A pixel desktop pet that reacts to CPU and memory load, with petting, water tracking and leveling up."
+      },
+      "author": "lylyuanliang",
+      "maintainer": "lylyuanliang",
+      "repository": "https://github.com/lylyuanliang/deck-pane-plugins/tree/main/plugins/pixel-buddy",
+      "license": "MIT",
+      "tags": [
+        "fun",
+        "usage"
+      ],
+      "keywords": [
+        "pet",
+        "pixel",
+        "desktop-companion",
+        "hardware",
+        "cpu",
+        "memory"
+      ],
+      "icon": "icon.png",
+      "screenshots": [],
+      "capabilities": [
+        "card"
+      ],
+      "placements": [
+        "auto"
+      ],
+      "apiVersion": "1.0",
+      "permissions": [
+        "system.stats"
+      ],
+      "contributes": {
+        "themes": 0,
+        "cardTypes": 1
+      },
+      "hostRequires": "*",
+      "defaultVersion": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishedAt": "2026-12-11T02:36:36.489Z",
+          "integrity": "sha512-EwBOnyboStkiocvqS28txe9XfET6+4j196hA1Y6skBB8uA1TlxlAucd6ClbHgSfR62uJuu0WOlBwFB7m8C//Nw==",
+          "tarball": "https://registry.npmjs.org/@deckpane/pixel-buddy/-/pixel-buddy-1.0.0.tgz",
+          "deprecated": false,
+          "permissions": [
+            "system.stats"
+          ],
+          "pluginId": "custom.pixel-buddy"
         }
       ],
       "yanked": false

@@ -233,6 +233,16 @@ function manufacturable(entry, versions, summary) {
   return true;
 }
 
+// CI 里把"跳过"变成 GitHub 注释：否则 job 是绿的，没人会去翻日志
+const skipped = [];
+function reportSkip(message) {
+  skipped.push(message);
+  console.warn(message);
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    console.log(`::warning title=条目被跳过::${message}`);
+  }
+}
+
 async function main() {
   const plugins = [];
   for (const { file, entry, parseError } of loadEntries(ROOT)) {

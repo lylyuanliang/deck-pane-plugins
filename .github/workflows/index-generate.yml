@@ -2,14 +2,19 @@ name: 生成并发布索引
 
 on:
   schedule:
-    # 每天 03:17 UTC（北京 11:17）：追新版本、重建索引
+    # 每天 03:17 UTC（北京 11:17）：兜底追新版本、重建索引。
+    # 第三方作者发新版不会碰到本仓库，只能靠这条 cron 跟上。
     - cron: '17 3 * * *'
   workflow_dispatch:
   push:
-    branches: [main]
+    # 发布索引的显式信号：打完 tag 才知道该对外更新了。
+    # 这样「合并 PR」不会提前部署一份缺项的索引。
+    tags: ['index-v*']
 
-# 说明：push 不设 paths 过滤。索引与站点应始终跟仓库同步，
-# 而「内容没变就不动 generatedAt」已经保证了不会产生空提交噪声。
+# 为什么不用 push branches：
+# 索引内容 = 仓库里的 entries + npm 上的当前状态。合并 PR 时新插件往往还没发布，
+# 那时部署会静默跳过该插件（日志 warning、job 绿）。改成 tag 触发后，
+# 时机由「发布完成」决定，cron 继续兜住第三方发新版与忘记打 tag 的情况。
 
 permissions:
   contents: write
