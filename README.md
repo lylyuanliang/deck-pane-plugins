@@ -22,7 +22,8 @@ deck-pane-plugins/
 │     ├─ screenshots/        1~8 张截图，随包发布
 │     ├─ src/                源码（主题包可没有）
 │     ├─ vite.config.mjs     卡片插件：打包成单文件 dist/index.html
-│     └─ themes/             主题包：tokens + css
+│     ├─ themes/             主题包：tokens + css
+│     └─ orb.html            悬浮球皮肤：HTML 模板 + orb.css + orb.tokens.json
 ├─ entries/                  收录清单，一个已收录插件一个 JSON 文件
 ├─ index/index.json          市场索引（机器生成，禁止手改）
 ├─ scripts/                  校验 / 生成索引 / 脚手架
@@ -53,7 +54,7 @@ npm run new -- --name card-clock --kind card --title "极简时钟" --title-en "
 | `icon.png` | 是 | 128×128 方形位图，市场卡片用 |
 | `DETAIL.md` | 是 | 详情页正文，一句话说清解决什么问题 + 权限说明 |
 | `screenshots/` | 建议 | 1~8 张，随包发布，市场通过 CDN 直接取包内文件 |
-| `dist/` 或 `themes/` | 是 | 卡片打包产物 `dist/index.html`；主题包的 `themes/*.json` + `*.css` |
+| `dist/` 或 `themes/` 或 `orb.html` | 是 | 卡片打包产物 `dist/index.html`；主题包的 `themes/*.json` + `*.css`；悬浮球皮肤的 `orb.html` + `orb.css` + `orb.tokens.json` |
 
 ### 3. 本地开发
 
@@ -189,6 +190,7 @@ npm install @deckpane/plugin-commands@1.0.1
 | 插件 | 版本 | 安装方式 |
 | :--- | :--- | :--- |
 | [演示卡片](docs/plugins/custom.demo_card.md) `custom.demo_card` | 0.1.1 | [市场 / npm / 手动](docs/install.md) |
+| [环形菜单悬浮球](docs/plugins/deckpane.orb-radial.md) `deckpane.orb-radial` | 1.0.0 | [市场 / npm / 手动](docs/install.md) |
 | [像素小搭子 · 硬件桌宠](docs/plugins/custom.pixel-buddy.md) `custom.pixel-buddy` | 1.0.1 | [市场 / npm / 手动](docs/install.md) |
 | [剪贴板历史](docs/plugins/builtin.clipboard.md) `builtin.clipboard` | 1.0.1 | [市场 / npm / 手动](docs/install.md) |
 | [快捷命令台](docs/plugins/builtin.commands.md) `builtin.commands` | 1.0.1 | [市场 / npm / 手动](docs/install.md) |

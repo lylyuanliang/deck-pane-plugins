@@ -16,6 +16,7 @@ Deck Pane → 设置 → 插件管理 → 发现 → 搜索 → 安装。
 
 ```powershell
 npm install @deckpane/demo-card@0.1.1
+npm install @deckpane/orb-radial@1.0.0
 npm install @deckpane/pixel-buddy@1.0.1
 npm install @deckpane/plugin-clipboard@1.0.1
 npm install @deckpane/plugin-commands@1.0.1
@@ -51,6 +52,7 @@ Get-FileHash .\deckpane-plugin-commands-1.0.1.tgz -Algorithm SHA256
 | 插件 | 说明 |
 | :--- | :--- |
 | [演示卡片](plugins/custom.demo_card.md) | 最小可用示例：演示 sandbox 卡片、主题令牌与 storage 持久化。 |
+| [环形菜单悬浮球](plugins/deckpane.orb-radial.md) | 五个动作散开成环、右侧堆叠工作区页卡的悬浮球皮肤，跟随明暗主题与卡片透明度。 |
 | [像素小搭子 · 硬件桌宠](plugins/custom.pixel-buddy.md) | 随 CPU 与内存负载实时变换心情的像素桌宠，支持摸头互动、喝水打卡与成长升级。 |
 | [剪贴板历史](plugins/builtin.clipboard.md) | 文本与图片历史管理、关键字搜索、星标置顶与自动配额清理。 |
 | [快捷命令台](plugins/builtin.commands.md) | 常用命令静默预览末尾 20 行输出，或一键在终端打开。 |
