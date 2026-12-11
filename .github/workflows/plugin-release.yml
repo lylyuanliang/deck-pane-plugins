@@ -65,7 +65,8 @@ jobs:
         id: pack
         env:
           GITHUB_REF_NAME: ${{ steps.meta.outputs.tag }}
-          PACK_SKIP_NPM_CHECK: ${{ github.event.inputs.skip_npm_check == 'true' && '1' || '0' }}
+          # 带 - 的 tag（如 v0.0.0-probe）视为调试发布：跳过 npm 已发布校验，正式 tag 一律严格校验
+          PACK_SKIP_NPM_CHECK: ${{ (contains(github.ref_name, '-') || github.event.inputs.skip_npm_check == 'true') && '1' || '0' }}
         run: |
           node scripts/pack-release.mjs --out dist-release
           COUNT=$(ls dist-release/*.tgz | wc -l)
