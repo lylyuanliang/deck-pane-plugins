@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-11T01:13:36.211Z",
+  "generatedAt": "2026-12-11T01:24:46.973Z",
   "generator": "deck-pane-plugins",
   "tags": [
     {
@@ -139,7 +139,7 @@
       "versions": [
         {
           "version": "0.1.0",
-          "publishedAt": null,
+          "publishedAt": "2026-12-11T01:12:27.649Z",
           "integrity": "sha512-/8hhro/pr5p/c9f+3xMfvn4F1XgARWLwZ8tFUhHyc5ZYL4C3QeS7eKCf/kiJc5PJP5pCBbLrxAM2xyWu2bbNNg==",
           "tarball": "https://registry.npmjs.org/@deckpane/demo-card/-/demo-card-0.1.0.tgz",
           "deprecated": false,
@@ -255,7 +255,7 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishedAt": null,
+          "publishedAt": "2026-12-11T01:10:28.701Z",
           "integrity": "sha512-WMHDvExOuB0eBiCcSGcxuO3P45ELvahiIzXms28qFPCkPbBnFg/BkmbKAOUib2mwuidF6CJYrwMDW7hP8uu6rA==",
           "tarball": "https://registry.npmjs.org/@deckpane/plugin-commands/-/plugin-commands-1.0.0.tgz",
           "deprecated": false,
@@ -313,7 +313,7 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishedAt": null,
+          "publishedAt": "2026-12-11T01:12:44.437Z",
           "integrity": "sha512-3Y//Nb1wwqKJXFv8hZ3r7TtWANZidJKc97u8vZKj7w6wLNifI5w6VMWWFf1ctZbmmp/iG2CEgQpsvs1AwfDjMA==",
           "tarball": "https://registry.npmjs.org/@deckpane/plugin-monitor-pomodoro/-/plugin-monitor-pomodoro-1.0.0.tgz",
           "deprecated": false,
