@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-22T10:00:12.903Z",
+  "generatedAt": "2026-12-23T01:19:08.483Z",
   "generator": "deck-pane-plugins",
   "tags": [
     {
@@ -141,7 +141,7 @@
         "orb": 0
       },
       "hasBusContract": true,
-      "hostRequires": "*",
+      "hostRequires": ">=2.0.0",
       "defaultVersion": "0.2.0",
       "versions": [
         {
@@ -262,7 +262,7 @@
         "orb": 0
       },
       "hasBusContract": true,
-      "hostRequires": "*",
+      "hostRequires": ">=2.0.0",
       "defaultVersion": "1.1.0",
       "versions": [
         {
@@ -326,7 +326,7 @@
         "orb": 0
       },
       "hasBusContract": true,
-      "hostRequires": "*",
+      "hostRequires": ">=2.2.0",
       "defaultVersion": "2.0.0",
       "versions": [
         {
@@ -389,7 +389,7 @@
         "orb": 0
       },
       "hasBusContract": true,
-      "hostRequires": "*",
+      "hostRequires": ">=2.0.0",
       "defaultVersion": "1.1.0",
       "versions": [
         {
@@ -451,7 +451,7 @@
         "orb": 0
       },
       "hasBusContract": true,
-      "hostRequires": "*",
+      "hostRequires": ">=2.0.0",
       "defaultVersion": "1.1.0",
       "versions": [
         {
