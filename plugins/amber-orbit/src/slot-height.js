@@ -6,14 +6,27 @@ function slotKey(cardId, frameless) {
   return (frameless ? 'list/' : 'face/') + cardId;
 }
 
+function resolveWorkspaceMaxHeight(card, limit) {
+  const wsMax = Number.isFinite(card?.workspaceMaxHeight) && card.workspaceMaxHeight >= 120
+    ? Math.round(card.workspaceMaxHeight)
+    : undefined;
+  return wsMax !== undefined ? Math.min(limit, wsMax) : limit;
+}
+
 function slotHeight(card, width, limit, frameless) {
-  const fallback = Number.isFinite(card?.preferredHeight) && card.preferredHeight >= 120
-    ? Math.round(card.preferredHeight) : (frameless ? 320 : 360);
+  const wsPref = Number.isFinite(card?.workspacePreferredHeight) && card.workspacePreferredHeight >= 120
+    ? Math.round(card.workspacePreferredHeight)
+    : undefined;
+  const effectiveLimit = resolveWorkspaceMaxHeight(card, limit);
+  const fallback = wsPref !== undefined
+    ? wsPref
+    : (Number.isFinite(card?.preferredHeight) && card.preferredHeight >= 120
+      ? Math.round(card.preferredHeight) : (frameless ? 320 : 360));
   const measurement = card && !card.privacy && slotMeasurements.get(slotKey(card.id, frameless));
-  if (measurement && measurement.width === width && measurement.fitMaxHeight === limit) {
-    return measurement.height;
+  if (measurement && measurement.width === width && measurement.fitMaxHeight === effectiveLimit) {
+    return Math.min(effectiveLimit, measurement.height);
   }
-  return Math.min(limit, fallback);
+  return Math.min(effectiveLimit, fallback);
 }
 
 function rememberSlotRequests(slots) {

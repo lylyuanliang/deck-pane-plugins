@@ -26,7 +26,13 @@ function buildItems(i,items=contents(i)){
  const box=node('div','items');sizeItems(box,i);
  const {mode}=spaces[i].view;
  for(const t of items){
-  const item=button('','entry',()=>{if(expanded)mark(i);launch(t,item.querySelector('img,.ico'))});
+  const openEntry=()=>{if(expanded)mark(i);launch(t,item.querySelector('img,.ico'))};
+  const item=button('','entry',e=>{
+   if(expanded)mark(i);
+   // 默认双击打开（与宿主「单击打开项目」一致）；键盘 Enter/Space 触发的合成 click（detail === 0）直接启动
+   if(singleClickOpen||e?.detail===0)openEntry();
+  });
+  item.ondblclick=()=>{if(!singleClickOpen)openEntry()};
   entryMeta.set(item,{item:t,spaceIndex:i});
   item.title=t.path?t.name+'\n'+t.path:t.name;
   const img=icon(t);

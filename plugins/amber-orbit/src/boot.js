@@ -1,5 +1,5 @@
 const iconCache = new Map();
-let started = false, suspended = false, readOnly = false, lastEntries, lastEntriesRef;
+let started = false, suspended = false, readOnly = false, singleClickOpen = false, lastEntries, lastEntriesRef;
 let desktopRequest, themeSignature;
 
 function setSuspended(value) {
@@ -31,6 +31,7 @@ function setSuspended(value) {
 
 function applyContext(msg) {
   const {workspace,themeTokens} = msg;
+  singleClickOpen = workspace.singleClickOpen === true;
   const signatureTokens=JSON.stringify(themeTokens || {});
   if(themeSignature!==signatureTokens){
     themeSignature=signatureTokens;

@@ -48,3 +48,21 @@ test('拒绝过期、越界和放大状态下的测量，恢复后可继续缩�
   api.applySlotHeight({...payload,height:530});
   assert.equal(api.slotHeight(card,600,550,false),180);
 });
+
+test('workspaceSize 推荐高度与上限与实时测量互补生效',()=>{
+  const api=harness();
+  const buddy={id:'buddy',preferredHeight:272,workspacePreferredHeight:296,workspaceMaxHeight:320};
+  const clip={id:'clip',preferredHeight:260,workspacePreferredHeight:560,workspaceMaxHeight:720};
+  assert.equal(api.slotHeight(buddy,600,800,false),296);
+  assert.equal(api.slotHeight(buddy,600,800,true),296);
+  assert.equal(api.slotHeight(clip,600,800,false),560);
+  // 视口更矮时仍受视口上限约束
+  assert.equal(api.slotHeight(clip,600,480,false),480);
+  // 实时测量按 workspaceMaxHeight 收紧后的上限隔离
+  api.env.activeHostCardId=buddy.id;
+  api.rememberSlotRequests([{cardId:buddy.id,width:600,height:296,fitMaxHeight:320,frameless:false}]);
+  api.applySlotHeight({cardId:buddy.id,width:600,height:312,fitMaxHeight:320,frameless:false});
+  assert.equal(api.slotHeight(buddy,600,800,false),312);
+  api.applySlotHeight({cardId:buddy.id,width:600,height:340,fitMaxHeight:320,frameless:false});
+  assert.equal(api.slotHeight(buddy,600,800,false),312);
+});

@@ -209,6 +209,7 @@ function reportSlots(fastScroll = false) {
           const cardId = el.dataset.slotCardId;
           const cardIdx = hostCards.findIndex(c => c.id === cardId);
           const ordinal = cardIdx >= 0 ? String(spaces.length + cardIdx + 1).padStart(2, '0') : undefined;
+          const cardFitMaxHeight = resolveWorkspaceMaxHeight(hostCards[cardIdx], fitMaxHeight);
           const slot = {
             cardId,
             x,
@@ -217,7 +218,7 @@ function reportSlots(fastScroll = false) {
             height: h,
             expanded: false,
             frameless: true,
-            ...(!hostCards[cardIdx]?.privacy ? {fitMaxHeight} : {}),
+            ...(!hostCards[cardIdx]?.privacy ? {fitMaxHeight: cardFitMaxHeight} : {}),
           };
           if (ordinal) slot.ordinal = ordinal;
           if (clipTop > 0) slot.clipTop = clipTop;
@@ -236,6 +237,7 @@ function reportSlots(fastScroll = false) {
       const h = foldedCardMaximized
         ? maxH : slotHeight(cardMeta, width, maxH, false);
       const y = Math.round(layoutBox.top + Math.max(0, (layoutBox.height - h) / 2));
+      const cardFitMaxHeight = resolveWorkspaceMaxHeight(cardMeta, maxH);
       if (targetBox.width >= 40 && h >= 40) {
         const slot = {
           cardId: activeHostCardId,
@@ -244,7 +246,7 @@ function reportSlots(fastScroll = false) {
           width,
           height: h,
           expanded: foldedCardMaximized,
-          ...(!foldedCardMaximized && !cardMeta?.privacy ? {fitMaxHeight:maxH} : {}),
+          ...(!foldedCardMaximized && !cardMeta?.privacy ? {fitMaxHeight: cardFitMaxHeight} : {}),
         };
         if (ordinal) slot.ordinal = ordinal;
         slots = [slot];
@@ -325,11 +327,43 @@ function displayNameFromRename(newName, fallback) {
 
 function handleWorkspaceContextMenuResult(payload) {
   const ctx = payload?.requestId ? pendingContextMenus.get(payload.requestId) : null;
-  if (!ctx || !ctx.item) return;
+  if (!ctx) return;
   if (readOnly) {
     showNote('存档不兼容，已暂停修改以保护原数据');
     return;
   }
+  if (payload.action === 'created') {
+    pendingContextMenus.delete(payload.requestId);
+    const created = payload.item;
+    if (!created || typeof created.path !== 'string' || !created.path.trim()) return;
+    const isDir = created.isDir === true;
+    const newItem = entry(created.name, created.path, isDir);
+    if (!newItem) {
+      showNote('已在桌面新建，因安全策略未自动加入工作区');
+      return;
+    }
+    const newKey = idOf(newItem);
+    const alreadyExists = spaces.some(space =>
+      space.rows.some(row => row.items.some(item => idOf(item) === newKey)),
+    );
+    if (alreadyExists) return;
+    let targetSi = Number.isInteger(ctx.spaceIndex) && ctx.spaceIndex >= 0 && ctx.spaceIndex < spaces.length
+      ? ctx.spaceIndex
+      : spaces.findIndex(s => s.name === '临时空间');
+    if (targetSi < 0) targetSi = spaces[active] ? active : 0;
+    const targetSpace = spaces[targetSi];
+    if (!targetSpace) return;
+    const row = targetSpace.rows.find(r => !r.sourceId) || targetSpace.rows[0];
+    if (!row) return;
+    row.items.push(newItem);
+    invalidatePanelCache([targetSi]);
+    if (expanded) refreshAtlasContent([targetSi]);
+    else if (active === targetSi && !activeHostCardId) drawPanel();
+    void prepareFaces([targetSi]);
+    void persist();
+    return;
+  }
+  if (!ctx.item) return;
   const targetKey = idOf(ctx.item);
   if (payload.action === 'delete') {
     pendingContextMenus.delete(payload.requestId);
@@ -473,15 +507,23 @@ document.addEventListener('contextmenu', e => {
   if (!expanded && !activeHostCardId && opened) {
     actions.push({ id: 'manage', label: '整理入口', icon: 'folder-open' });
   }
+  if (!readOnly) {
+    actions.push({ id: 'desktopNew', label: '新建', icon: 'folder-plus', builtin: 'desktop-new' });
+  }
   actions.push(
     { id: 'preferences', label: '个性化', icon: 'star' },
     { id: 'hostSettings', label: '全局设置', icon: 'refresh' },
     { id: 'winDisplay', label: 'Windows 显示设置', icon: 'monitor', group: 'windows' },
     { id: 'winPersonalization', label: 'Windows 个性化', icon: 'palette', group: 'windows' },
   );
+  const requestId = 'ctx-' + (++menuSeq);
+  const blankSpaceIndex = !expanded && !activeHostCardId && opened
+    ? active
+    : (expanded && Number.isInteger(picked) && picked >= 0 && picked < spaces.length ? picked : -1);
+  rememberContextMenu(requestId, { kind: 'blank', spaceIndex: blankSpaceIndex });
   void rpc('ui.contextMenu', {
     kind: 'custom',
-    requestId: 'ctx-' + (++menuSeq),
+    requestId,
     title: '琥珀工作区',
     badge: expanded ? '展开' : '聚合',
     x: e.clientX,
