@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-30T09:18:48.610Z",
+  "generatedAt": "2026-12-30T11:49:59.289Z",
   "generator": "deck-pane-plugins",
   "tags": [
     {
@@ -97,72 +97,6 @@
   ],
   "plugins": [
     {
-      "name": "@deckpane/amber-orbit",
-      "pluginId": "custom.amber-orbit",
-      "title": {
-        "zh": "琥珀 · 多面工作区",
-        "en": "Amber Orbit"
-      },
-      "description": {
-        "zh": "八种导航模型、独立场景主题与常用软件 Dock",
-        "en": "Amber Orbit plugin for Deck Pane."
-      },
-      "author": "Yule-Yonder",
-      "maintainer": "lylyuanliang",
-      "repository": "https://github.com/lylyuanliang/deck-pane-plugins/tree/main/plugins/amber-orbit",
-      "license": "MIT",
-      "tags": [
-        "theme"
-      ],
-      "keywords": [
-        "deckpane-plugin",
-        "theme",
-        "workspace",
-        "amber",
-        "orbit",
-        "deckpane"
-      ],
-      "icon": "icon.png",
-      "screenshots": [],
-      "capabilities": [
-        "theme"
-      ],
-      "placements": [],
-      "apiVersion": "1.0",
-      "permissions": [
-        "fs.read",
-        "shell.launch",
-        "workspace.read",
-        "workspace.write"
-      ],
-      "contributes": {
-        "themes": 4,
-        "cardTypes": 0,
-        "workspaceLayouts": 1,
-        "orb": 0
-      },
-      "hasBusContract": false,
-      "hostRequires": ">=2.5.0",
-      "defaultVersion": "1.0.0",
-      "versions": [
-        {
-          "version": "1.0.0",
-          "publishedAt": "2026-12-30T02:13:02.515Z",
-          "integrity": "sha512-kW34DQJJDO1LsxZukikb48qmqbMYw7kfTEYLng4rU/gcLzysqqnt07CZOJGiOldTkWiKH8n9XYtnR/bUplsGwQ==",
-          "tarball": "https://registry.npmjs.org/@deckpane/amber-orbit/-/amber-orbit-1.0.0.tgz",
-          "deprecated": false,
-          "permissions": [
-            "fs.read",
-            "shell.launch",
-            "workspace.read",
-            "workspace.write"
-          ],
-          "pluginId": "custom.amber-orbit"
-        }
-      ],
-      "yanked": false
-    },
-    {
       "name": "@deckpane/clipboard-toolkit",
       "pluginId": "custom.clipboard-toolkit",
       "title": {
@@ -225,7 +159,13 @@
           "pluginId": "custom.clipboard-toolkit"
         }
       ],
-      "yanked": false
+      "yanked": false,
+      "downloads": {
+        "week": 271,
+        "month": 271,
+        "updatedAt": "2026-12-30T11:49:54.464Z",
+        "source": "npm"
+      }
     },
     {
       "name": "@deckpane/demo-card",
@@ -288,7 +228,13 @@
           "pluginId": "custom.demo_card"
         }
       ],
-      "yanked": false
+      "yanked": false,
+      "downloads": {
+        "week": 71,
+        "month": 814,
+        "updatedAt": "2026-12-30T11:49:54.464Z",
+        "source": "npm"
+      }
     },
     {
       "name": "@deckpane/orb-radial",
@@ -343,7 +289,13 @@
           "pluginId": "deckpane.orb-radial"
         }
       ],
-      "yanked": false
+      "yanked": false,
+      "downloads": {
+        "week": 44,
+        "month": 346,
+        "updatedAt": "2026-12-30T11:49:54.464Z",
+        "source": "npm"
+      }
     },
     {
       "name": "@deckpane/pixel-buddy",
@@ -409,7 +361,13 @@
           "pluginId": "custom.pixel-buddy"
         }
       ],
-      "yanked": false
+      "yanked": false,
+      "downloads": {
+        "week": 72,
+        "month": 817,
+        "updatedAt": "2026-12-30T11:49:54.464Z",
+        "source": "npm"
+      }
     },
     {
       "name": "@deckpane/plugin-clipboard",
@@ -487,7 +445,13 @@
           "pluginId": "builtin.clipboard"
         }
       ],
-      "yanked": false
+      "yanked": false,
+      "downloads": {
+        "week": 279,
+        "month": 1194,
+        "updatedAt": "2026-12-30T11:49:54.464Z",
+        "source": "npm"
+      }
     },
     {
       "name": "@deckpane/plugin-commands",
@@ -548,7 +512,13 @@
           "pluginId": "builtin.commands"
         }
       ],
-      "yanked": false
+      "yanked": false,
+      "downloads": {
+        "week": 56,
+        "month": 802,
+        "updatedAt": "2026-12-30T11:49:54.464Z",
+        "source": "npm"
+      }
     },
     {
       "name": "@deckpane/plugin-monitor-pomodoro",
@@ -610,7 +580,13 @@
           "pluginId": "builtin.monitor-pomodoro"
         }
       ],
-      "yanked": false
+      "yanked": false,
+      "downloads": {
+        "week": 61,
+        "month": 791,
+        "updatedAt": "2026-12-30T11:49:54.464Z",
+        "source": "npm"
+      }
     },
     {
       "name": "@deckpane/themes-atelier",
@@ -667,7 +643,13 @@
           "pluginId": "custom.atelier-themes"
         }
       ],
-      "yanked": false
+      "yanked": false,
+      "downloads": {
+        "week": 45,
+        "month": 666,
+        "updatedAt": "2026-12-30T11:49:54.464Z",
+        "source": "npm"
+      }
     }
   ]
 }
