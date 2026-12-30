@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-30T11:49:59.289Z",
+  "generatedAt": "2026-12-30T11:55:45.515Z",
   "generator": "deck-pane-plugins",
   "tags": [
     {
@@ -96,6 +96,72 @@
     }
   ],
   "plugins": [
+    {
+      "name": "@deckpane/amber-orbit",
+      "pluginId": "custom.amber-orbit",
+      "title": {
+        "zh": "琥珀 · 多面工作区",
+        "en": "Amber Orbit"
+      },
+      "description": {
+        "zh": "八种导航模型、独立场景主题与常用软件 Dock",
+        "en": "Amber Orbit plugin for Deck Pane."
+      },
+      "author": "Yule-Yonder",
+      "maintainer": "lylyuanliang",
+      "repository": "https://github.com/lylyuanliang/deck-pane-plugins/tree/main/plugins/amber-orbit",
+      "license": "MIT",
+      "tags": [
+        "theme"
+      ],
+      "keywords": [
+        "deckpane-plugin",
+        "theme",
+        "workspace",
+        "amber",
+        "orbit",
+        "deckpane"
+      ],
+      "icon": "icon.png",
+      "screenshots": [],
+      "capabilities": [
+        "theme"
+      ],
+      "placements": [],
+      "apiVersion": "1.0",
+      "permissions": [
+        "fs.read",
+        "shell.launch",
+        "workspace.read",
+        "workspace.write"
+      ],
+      "contributes": {
+        "themes": 4,
+        "cardTypes": 0,
+        "workspaceLayouts": 1,
+        "orb": 0
+      },
+      "hasBusContract": false,
+      "hostRequires": ">=2.6.0",
+      "defaultVersion": "1.1.0",
+      "versions": [
+        {
+          "version": "1.1.0",
+          "publishedAt": "2026-12-30T11:52:02.933Z",
+          "integrity": "sha512-EDyk/BdDyC01jiFvh/AvSHwenrXpplDCOOASMKGksJD84Fyq7J3edcue4rYYWIkv12Icfj998JN6nymX3qD4Gg==",
+          "tarball": "https://registry.npmjs.org/@deckpane/amber-orbit/-/amber-orbit-1.1.0.tgz",
+          "deprecated": false,
+          "permissions": [
+            "fs.read",
+            "shell.launch",
+            "workspace.read",
+            "workspace.write"
+          ],
+          "pluginId": "custom.amber-orbit"
+        }
+      ],
+      "yanked": false
+    },
     {
       "name": "@deckpane/clipboard-toolkit",
       "pluginId": "custom.clipboard-toolkit",
