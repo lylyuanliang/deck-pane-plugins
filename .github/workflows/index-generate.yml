@@ -58,7 +58,18 @@ jobs:
             echo "索引没有变化"
           else
             git commit -m "chore(index): 重新生成索引"
-            git push
+            # 并发运行（push main 与 index-release 派发）时，先拉取远端再推送避免无害 rejected
+            for attempt in 1 2 3; do
+              if git push; then
+                break
+              fi
+              if [ "$attempt" = "3" ]; then
+                echo "::warning::索引提交推送多次冲突，稍后由下一次索引任务自动收敛"
+                exit 1
+              fi
+              echo "远端 main 已更新，执行 rebase 后重试（第 ${attempt} 次）..."
+              git pull --rebase --no-edit origin main
+            done
           fi
 
       - name: 打包 Pages 产物

@@ -61,6 +61,52 @@ jobs:
       - name: 生成插件明细文档（保证 Release 里链接的文档是最新的）
         run: node scripts/render-plugin-docs.mjs
 
+      - name: 等待刚推送的插件包传播至 npm（防与 npm-publish 并发抢跑）
+        if: ${{ !(contains(github.ref_name, '-') || github.event.inputs.skip_npm_check == 'true') }}
+        run: |
+          node --input-type=module - <<'EOF'
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const pluginsDir = path.resolve('plugins');
+          const targets = fs.readdirSync(pluginsDir, { withFileTypes: true })
+            .filter((d) => d.isDirectory())
+            .map((d) => {
+              const p = path.join(pluginsDir, d.name, 'package.json');
+              if (!fs.existsSync(p)) return null;
+              const pkg = JSON.parse(fs.readFileSync(p, 'utf8'));
+              return pkg?.name && pkg?.version ? { name: pkg.name, version: pkg.version } : null;
+            })
+            .filter(Boolean);
+
+          const maxWaitMs = 180_000;
+          const stepMs = 15_000;
+          const deadline = Date.now() + maxWaitMs;
+          while (true) {
+            const missing = [];
+            for (const { name, version } of targets) {
+              const encoded = name.startsWith('@') ? name.replace('/', '%2F') : name;
+              const url = `https://registry.npmjs.org/${encoded}/${version}?_=${Date.now()}`;
+              try {
+                const res = await fetch(url, { headers: { 'cache-control': 'no-cache' } });
+                if (res.status !== 200) missing.push(`${name}@${version} (${res.status})`);
+              } catch (err) {
+                missing.push(`${name}@${version} (${err.message})`);
+              }
+            }
+            if (missing.length === 0) {
+              console.log(`全部 ${targets.length} 个插件版本已在 npm 可查`);
+              break;
+            }
+            if (Date.now() >= deadline) {
+              console.warn(`等待超时，仍有版本未传播：${missing.join(', ')}（交给下一步严格校验报错）`);
+              break;
+            }
+            console.log(`等待 npm 发布/传播中：${missing.join(', ')}，${stepMs / 1000}s 后重试...`);
+            await new Promise((r) => setTimeout(r, stepMs));
+          }
+          EOF
+
       - name: 打包并做一致性校验
         id: pack
         env:
