@@ -2,7 +2,7 @@
   "apiVersion": "1.0",
   "id": "builtin.clipboard",
   "name": "剪贴板历史速览卡",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "author": "Deck Pane",
   "permissions": [
     "clipboard.read",
@@ -20,6 +20,10 @@
         "defaultSize": {
           "width": 280,
           "height": 260
+        },
+        "workspaceSize": {
+          "preferredHeight": 560,
+          "maxHeight": 720
         },
         "configSchema": {
           "maxText": {

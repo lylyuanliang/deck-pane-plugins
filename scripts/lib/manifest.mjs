@@ -110,6 +110,27 @@ export function validateManifest(manifest) {
     if (!size || !Number.isFinite(size.width) || !Number.isFinite(size.height) || size.width <= 0 || size.height <= 0) {
       errors.push(`cardTypes[${index}].defaultSize 必须包含正数的 width 与 height`);
     }
+    const wsSize = card?.workspaceSize;
+    if (wsSize !== undefined) {
+      if (!wsSize || typeof wsSize !== 'object' || Array.isArray(wsSize)) {
+        errors.push(`cardTypes[${index}].workspaceSize 必须是对象`);
+      } else {
+        const { preferredHeight, maxHeight } = wsSize;
+        if (preferredHeight !== undefined && (!Number.isFinite(preferredHeight) || preferredHeight < 120)) {
+          errors.push(`cardTypes[${index}].workspaceSize.preferredHeight 必须是不小于 120 的数字`);
+        }
+        if (maxHeight !== undefined && (!Number.isFinite(maxHeight) || maxHeight < 120)) {
+          errors.push(`cardTypes[${index}].workspaceSize.maxHeight 必须是不小于 120 的数字`);
+        }
+        if (
+          Number.isFinite(preferredHeight) &&
+          Number.isFinite(maxHeight) &&
+          maxHeight < preferredHeight
+        ) {
+          errors.push(`cardTypes[${index}].workspaceSize.maxHeight 不能小于 preferredHeight`);
+        }
+      }
+    }
   });
 
   const workspaceLayouts = validateWorkspaceLayouts(manifest, themes, cardTypes, errors);

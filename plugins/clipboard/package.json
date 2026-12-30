@@ -1,6 +1,6 @@
 {
   "name": "@deckpane/plugin-clipboard",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "type": "module",
   "description": "Text and image clipboard history with preview, multi-select cleanup, pinning and context menu.",
   "license": "MIT",
