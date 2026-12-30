@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { CAPABILITY_IDS, LIMITS, TAG_VOCABULARY } from './lib/catalog.mjs';
+import { attachDownloads } from './lib/downloads.mjs';
 import { loadEntries, validateEntry } from './lib/entries.mjs';
 import { validateManifest } from './lib/manifest.mjs';
 import {
@@ -28,6 +29,7 @@ const OFFLINE = process.argv.includes('--offline');
 // 默认对「发布不满 24 小时」的版本按兵不动；维护者自己首发时可用 --allow-fresh 立刻收录。
 // 每日 Action 不带这个参数，保证第三方的新版本始终有 24 小时观察期。
 const ALLOW_FRESH = process.argv.includes('--allow-fresh');
+const REFRESH_DOWNLOADS = process.argv.includes('--refresh-downloads');
 const OUT_INDEX = path.join(ROOT, 'index', 'index.json');
 const OUT_LIST = path.join(ROOT, 'PLUGINS.md');
 
@@ -321,6 +323,13 @@ async function main() {
   }
 
   plugins.sort((a, b) => a.name.localeCompare(b.name));
+
+  // 下载量按 12h 冷却 + 串行间隔拉取，失败自动沿用上一次索引旧值
+  const previousMap = new Map(previous.plugins.map((p) => [p.name, p]));
+  await attachDownloads(plugins, previousMap, {
+    offline: OFFLINE,
+    force: REFRESH_DOWNLOADS,
+  });
 
   const index = {
     format: 1,
