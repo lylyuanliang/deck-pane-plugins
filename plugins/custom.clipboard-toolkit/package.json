@@ -16,5 +16,10 @@
     "icon.png",
     "DETAIL.md",
     "dist/index.html"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lylyuanliang/deck-pane-plugins.git",
+    "directory": "plugins/custom.clipboard-toolkit"
+  }
 }

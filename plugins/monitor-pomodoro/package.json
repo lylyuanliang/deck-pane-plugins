@@ -11,5 +11,10 @@
     "dist/monitor.html",
     "dist/pomodoro.html",
     "screenshots"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lylyuanliang/deck-pane-plugins.git",
+    "directory": "plugins/monitor-pomodoro"
+  }
 }

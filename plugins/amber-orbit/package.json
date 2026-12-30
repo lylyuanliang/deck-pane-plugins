@@ -2,13 +2,29 @@
   "name": "@deckpane/amber-orbit",
   "version": "1.0.0",
   "description": "八种导航模型、独立场景主题与常用软件 Dock",
-  "keywords": ["deckpane-plugin", "theme", "workspace"],
+  "keywords": [
+    "deckpane-plugin",
+    "theme",
+    "workspace"
+  ],
   "type": "module",
   "license": "MIT",
-  "files": ["manifest.json", "themes", "dist/index.html", "icon.png", "DETAIL.md", "screenshots"],
+  "files": [
+    "manifest.json",
+    "themes",
+    "dist/index.html",
+    "icon.png",
+    "DETAIL.md",
+    "screenshots"
+  ],
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test test/*.test.mjs",
     "prepack": "node build.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lylyuanliang/deck-pane-plugins.git",
+    "directory": "plugins/amber-orbit"
   }
 }

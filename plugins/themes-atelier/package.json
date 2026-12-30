@@ -18,5 +18,10 @@
   "scripts": {
     "build": "node -e \"console.log('主题包无需构建')\"",
     "prepublishOnly": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lylyuanliang/deck-pane-plugins.git",
+    "directory": "plugins/themes-atelier"
   }
 }

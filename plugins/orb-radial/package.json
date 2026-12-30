@@ -16,5 +16,10 @@
     "orb.tokens.json",
     "icon.png",
     "DETAIL.md"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lylyuanliang/deck-pane-plugins.git",
+    "directory": "plugins/orb-radial"
+  }
 }

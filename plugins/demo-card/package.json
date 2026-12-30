@@ -20,5 +20,10 @@
   "devDependencies": {
     "vite": "^6.0.0",
     "vite-plugin-singlefile": "^2.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lylyuanliang/deck-pane-plugins.git",
+    "directory": "plugins/demo-card"
   }
 }
