@@ -63,3 +63,91 @@ test('关闭时不分类，存档保留自动标记',()=>{
  api.routeDesktop(api.spaces,[],[],[a],[],fourPrefs);
  assert.equal(row(api.snapshot(1).spaces,0)[0].automatic,true);
 });
+
+function organizeHarness(state, readOnly=false) {
+  const updates=[];
+  let saves=0;
+  const hooks={
+    state, readOnly, host:{addEventListener(){}},
+    refreshAtlasContent(indices){updates.push([...indices])},
+    persist(){saves++}, saves:()=>saves, updates,
+    moving:false, isEntryDragging:()=>false, desktopRequest:null,
+    iconCache:new Map(), refreshCandidates:null, showNote(){},
+    contents:i=>hooks.state.spaces[i].rows.flatMap(r=>r.items)
+  };
+  return runInNewContext([read('navigation'),read('library'),read('organizer'),`
+    if(state){ spaces=state.spaces; pins=state.pins; skipInitialOrganize=state.version===3; }
+    ({spaces,pins,smartClassifyDesktop,canUndoOrganize,undoOrganize,
+      manualEntry,toggleItem,snapshot,saves,updates,onDesktopChange})
+  `].join('\n'),hooks);
+}
+
+test('搜索引擎由宿主管理，工作区不再保存该字段，也不修改传入的旧存档',()=>{
+  const old={searchEngine:'windows',palette:'neon'};
+  const prefs=api.normalizePreferences(old,4);
+  assert.equal(Object.hasOwn(prefs,'searchEngine'),false);
+  assert.equal(prefs.palette,'neon');
+  assert.equal(old.searchEngine,'windows');
+});
+
+test('原生背景严格读取布尔偏好，兼容旧存档',()=>{
+  assert.equal(api.normalizePreferences({},4).nativeBackground,false);
+  assert.equal(api.normalizePreferences({nativeBackground:'false'},4).nativeBackground,false);
+  assert.equal(api.normalizePreferences({nativeBackground:true},4).nativeBackground,true);
+});
+
+test('首次整理和 Dock 不进入撤销记录，手动整理重复点击仍可撤销，重启后保留',()=>{
+  const a=organizeHarness(),pin=file('固定.exe'),old=file('已有.txt'),app=file('新.exe');
+  a.pins.push(pin);
+  assert.equal(a.smartClassifyDesktop([pin,old]),1);
+  assert.equal(a.canUndoOrganize(),false);
+  assert.equal(a.smartClassifyDesktop([pin,app,old,file('新.EXE')],true),1);
+  assert.equal(a.smartClassifyDesktop([app,pin],true),0);
+  assert.equal(a.saves(),2);
+  const saved=JSON.parse(JSON.stringify(a.snapshot(0)));
+  const b=organizeHarness(saved);
+  assert.equal(b.canUndoOrganize(),true);
+  assert.equal(b.undoOrganize(),1);
+  assert.equal(b.canUndoOrganize(),false);
+  assert.equal(b.undoOrganize(),0);
+  assert.deepEqual(b.updates,[[0]]);
+  assert.equal(b.saves(),1);
+  assert.equal(row(b.spaces,2)[0].path,old.path);
+  assert.equal(b.pins[0].path,pin.path);
+});
+
+test('只撤销最后一批未变更入口，保留移区、改名、手动重加及实时添加',()=>{
+  const a=organizeHarness(),old=file('旧.txt');
+  const files=['移区.txt','改名.txt','重加.txt','未动.txt','拖动.txt'].map(name=>file(name));
+  a.smartClassifyDesktop([old],true);
+  a.smartClassifyDesktop(files,true);
+  const items=row(a.spaces,2);
+  row(a.spaces,1).push(items.splice(1,1)[0]);
+  items[1].name='新名称';
+  const original=items[2];
+  a.toggleItem(items,original);
+  a.toggleItem(items,original);
+  items.push(a.manualEntry(items.splice(3,1)[0]));
+  api.routeDesktop(a.spaces,a.pins,[old,...files],[old,...files,file('实时.txt')],[],prefs);
+  assert.equal(a.undoOrganize(),1);
+  assert.equal(a.canUndoOrganize(),false);
+  assert.equal(row(a.spaces,1)[0].name,'移区.txt');
+  assert.deepEqual(Array.from(items,t=>t.name),['旧.txt','新名称','重加.txt','拖动.txt']);
+  assert.equal(row(a.spaces,3)[0].name,'实时.txt');
+  assert.ok(a.spaces.every(s=>s.rows.every(r=>r.items.every(t=>!('organizeStamp' in t)))));
+});
+
+test('只读存档不可撤销，撤回至空后重启不会再次自动填入',()=>{
+  const a=organizeHarness(),app=file('测试.exe');
+  a.smartClassifyDesktop([app],true);
+  const locked=organizeHarness(a.snapshot(0),true);
+  assert.equal(locked.canUndoOrganize(),false);
+  assert.equal(locked.undoOrganize(),0);
+  assert.equal(locked.smartClassifyDesktop([file('其他.exe')],true),0);
+  assert.equal(locked.saves(),0);
+  assert.equal(a.undoOrganize(),1);
+  const b=organizeHarness(a.snapshot(0));
+  b.onDesktopChange({shortcuts:[app]});
+  assert.equal(row(b.spaces,0).length,0);
+  assert.equal(b.saves(),0);
+});

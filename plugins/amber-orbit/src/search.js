@@ -1,11 +1,12 @@
-// 工作区内置快捷搜索（方案 A）：仅检索工作区名称、入口名称/路径与卡片标题，不读取隐私卡片正文。
+// 同一关键词分别检索工作区和本机文件，不读取卡片或文件正文。
 const searchToggle = q('.searchToggle');
 const searchOverlay = document.createElement('div');
 searchOverlay.className = 'searchOverlay';
 searchOverlay.hidden = true;
 searchOverlay.setAttribute('role', 'dialog');
+searchOverlay.dataset.hitRegion = 'modal';
 searchOverlay.setAttribute('aria-modal', 'true');
-searchOverlay.setAttribute('aria-label', '快捷搜索工作区与卡片');
+searchOverlay.setAttribute('aria-label', '搜索工作区、卡片和本机文件');
 
 const searchPanel = document.createElement('div');
 searchPanel.className = 'searchPanel';
@@ -15,30 +16,113 @@ searchHead.innerHTML = vector('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5.2 12.2L20 
 const searchInput = document.createElement('input');
 searchInput.type = 'text';
 searchInput.className = 'searchInput';
-searchInput.placeholder = '搜索工作区、卡片或应用入口…';
-searchInput.setAttribute('aria-label', '搜索工作区、卡片或应用入口');
+searchInput.placeholder = '搜索工作区、卡片、应用或本机文件…';
+searchInput.setAttribute('aria-label', '搜索工作区、卡片、应用或本机文件');
 searchInput.autocomplete = 'off';
 const searchEscHint = document.createElement('span');
 searchEscHint.className = 'searchKbd';
 searchEscHint.textContent = 'Esc';
 searchHead.append(searchInput, searchEscHint);
 
-const searchBody = document.createElement('div');
-searchBody.className = 'searchBody';
+const searchBody = node('div', 'searchBody');
+searchBody.id = 'workspaceMatches';
 searchBody.setAttribute('role', 'listbox');
-searchBody.setAttribute('aria-label', '搜索结果');
+searchBody.setAttribute('aria-label', '工作区、卡片与入口');
 
-const searchFoot = document.createElement('div');
-searchFoot.className = 'searchFoot';
-searchFoot.textContent = '↑↓ 选择　·　Enter 定位　·　Ctrl+Enter 启动入口　·　Esc 关闭';
+const fileBar = node('div', 'searchFileBar');
+const fileTitle = node('strong', 'searchFileTitle', '本机搜索');
+const fileHint = node('span', 'searchFileHint');
+const fileSettings = button('全局设置', 'searchLaunch', openSearchSettings);
+fileSettings.title = '在 Deck Pane 全局设置中选择本机搜索引擎';
+fileBar.append(fileTitle, fileHint, fileSettings);
+const fileBody = node('div', 'searchBody searchFiles');
+fileBody.id = 'localFileMatches';
+fileBody.setAttribute('role', 'listbox');
+fileBody.setAttribute('aria-label', '本机搜索结果');
+searchInput.setAttribute('role', 'combobox');
+searchInput.setAttribute('aria-controls', searchBody.id + ' ' + fileBody.id);
+searchInput.setAttribute('aria-expanded', 'false');
 
-searchPanel.append(searchHead, searchBody, searchFoot);
+const searchFoot = node('div', 'searchFoot', '↑↓ 选择　·　Ctrl+↑↓ 切换区域　·　Enter 定位或打开　·　Ctrl+Enter 启动入口');
+searchPanel.append(searchHead, searchBody, fileBar, fileBody, searchFoot);
 searchOverlay.append(searchPanel);
 host.append(searchOverlay);
 
 let searchResults = [];
 let searchActiveIdx = 0;
 let searchHitTimer = 0;
+let workspaceMatchCount = 0, fileTimer = 0, fileRequest = 0;
+
+function cancelFileSearch() {
+  clearTimeout(fileTimer);
+  fileRequest++;
+  searchResults.length = workspaceMatchCount;
+  fileBody.replaceChildren();
+  fileBody.setAttribute('aria-busy', 'false');
+  fileHint.textContent = fileHint.title = '';
+}
+
+function fileMessage(text) {
+  const message = node('div', 'searchEmpty', text);
+  message.setAttribute('role', 'status');
+  fileBody.replaceChildren(message);
+}
+
+// 工作区即时响应。异步查询只更新下半区，保留上方的滚动位置和正在选择的入口。
+function requestFileSearch({composing = false, refreshOnly = false} = {}) {
+  cancelFileSearch();
+  if (!refreshOnly) renderSearchResults();
+  else if (searchActiveIdx >= workspaceMatchCount) {
+    searchActiveIdx = 0;
+    syncSearchActiveOption(false);
+  }
+  if (composing) return fileMessage('等待输入完成…');
+  const query = searchInput.value.trim();
+  const request = fileRequest;
+  fileBody.setAttribute('aria-busy', 'true');
+  fileMessage(query ? '正在搜索本机…' : '正在检测搜索引擎…');
+  fileTimer = setTimeout(async () => {
+    try {
+      const {items, engineLabel, hint} = await queryLocalFiles(query);
+      if (request !== fileRequest || !isWorkspaceSearchOpen()) return;
+      fileTitle.textContent = fileTitle.title = engineLabel ? '本机搜索 · ' + engineLabel : '本机搜索';
+      const matches = query ? uniqueFileMatches(items) : [];
+      if (!matches.length) {
+        const empty = !query ? '输入关键词，同时搜索本机文件和文件夹'
+          : items.length ? '匹配的入口已在上方显示' : '未找到匹配的文件或文件夹';
+        fileMessage(hint || empty);
+        return;
+      }
+      fileHint.textContent = fileHint.title = hint || matches.length + ' 项';
+      searchResults.push(...matches);
+      renderResultRows(fileBody, matches, workspaceMatchCount);
+      if (!workspaceMatchCount) syncSearchActiveOption();
+    } catch (error) {
+      if (request !== fileRequest || !isWorkspaceSearchOpen()) return;
+      fileTitle.textContent = fileTitle.title = '本机搜索';
+      fileMessage(error?.message || '本机搜索暂不可用，可在全局设置中切换引擎');
+    } finally {
+      if (request === fileRequest) fileBody.setAttribute('aria-busy', 'false');
+    }
+  }, query ? 160 : 0);
+}
+
+function uniqueFileMatches(items) {
+  const existing = new Set(searchResults.filter(t => t.item?.path).map(t => idOf(t.item)));
+  const matches = [];
+  for (const hit of items) {
+    const key = idOf(hit);
+    if (existing.has(key)) continue;
+    existing.add(key);
+    const parentPath = hit.path.slice(0, Math.max(hit.path.lastIndexOf('\\'), hit.path.lastIndexOf('/')));
+    matches.push({
+      kind:'file', badge:hit.folder ? '目录' : '文件',
+      title:hit.name, meta:(hit.revealOnly ? '打开所在目录 · ' : '') + hit.path,
+      item:hit.revealOnly ? {path:parentPath.length === 2 ? parentPath + '\\' : parentPath, folder:true, name:hit.name} : hit,
+    });
+  }
+  return matches;
+}
 
 function isWorkspaceSearchOpen() {
   return !searchOverlay.hidden;
@@ -129,33 +213,45 @@ function collectSearchResults(rawQuery) {
   return out;
 }
 
-function syncSearchActiveOption() {
-  const buttons = searchBody.querySelectorAll('.searchItem');
+function syncSearchActiveOption(scroll = true) {
+  const buttons = searchPanel.querySelectorAll('.searchItem');
   buttons.forEach((btn, idx) => {
     const active = idx === searchActiveIdx;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-selected', String(active));
-    if (active) btn.scrollIntoView({ block: 'nearest' });
+    if (active && scroll) btn.scrollIntoView({ block: 'nearest' });
   });
+  const current = buttons[searchActiveIdx];
+  if (current) searchInput.setAttribute('aria-activedescendant', current.id);
+  else searchInput.removeAttribute('aria-activedescendant');
 }
 
 function renderSearchResults() {
   searchResults = collectSearchResults(searchInput.value);
-  if (searchActiveIdx >= searchResults.length) searchActiveIdx = 0;
-  searchBody.replaceChildren();
-  if (!searchResults.length) {
-    searchBody.append(node('div', 'searchEmpty', '未找到匹配的工作区、卡片或入口'));
-    return;
-  }
+  workspaceMatchCount = searchResults.length;
+  searchActiveIdx = 0;
+  searchPanel.classList.toggle('searchSparse', workspaceMatchCount < 2);
+  renderResultRows(searchBody, searchResults, 0);
+  if (!workspaceMatchCount) searchBody.append(node('div', 'searchEmpty', '未找到匹配的工作区、卡片或入口'));
+  syncSearchActiveOption(false);
+}
+
+function renderResultRows(body, items, offset) {
+  body.replaceChildren();
+  body.scrollTop = 0;
   let lastGroup = '';
-  searchResults.forEach((item, idx) => {
-    if (item.group !== lastGroup) {
+  items.forEach((item, index) => {
+    const idx = index + offset;
+    if (item.group && item.group !== lastGroup) {
       lastGroup = item.group;
-      searchBody.append(node('div', 'searchGroupLabel', lastGroup));
+      body.append(node('div', 'searchGroupLabel', lastGroup));
     }
     const row = node('div', 'searchRow');
     const btn = document.createElement('button');
     btn.type = 'button';
+    btn.id = 'searchOption-' + idx;
+    btn.tabIndex = -1;
+    btn.title = item.meta;
     btn.className = 'searchItem' + (idx === searchActiveIdx ? ' active' : '');
     btn.setAttribute('role', 'option');
     btn.setAttribute('aria-selected', String(idx === searchActiveIdx));
@@ -163,9 +259,10 @@ function renderSearchResults() {
     const mainEl = node('div', 'searchMain');
     mainEl.append(node('span', 'searchTitle', item.title), node('span', 'searchMeta', item.meta));
     btn.append(badgeEl, mainEl);
-    btn.onmouseenter = () => {
+    btn.onpointermove = () => {
+      if (idx === searchActiveIdx) return;
       searchActiveIdx = idx;
-      syncSearchActiveOption();
+      syncSearchActiveOption(false);
     };
     btn.onclick = () => locateSearchResult(item);
     row.append(btn);
@@ -175,10 +272,11 @@ function renderSearchResults() {
         closeWorkspaceSearch();
         void launch(item.item);
       });
+      runBtn.tabIndex = -1;
       runBtn.title = '直接启动（Ctrl+Enter）';
       row.append(runBtn);
     }
-    searchBody.append(row);
+    body.append(row);
   });
 }
 
@@ -194,6 +292,10 @@ function findEntryButtonIn(container, item) {
 
 function locateSearchResult(target) {
   closeWorkspaceSearch();
+  if (target.kind === 'file') {
+    void launch(target.item);
+    return;
+  }
   if (!opened) openScene();
   if (expanded) {
     if (target.kind === 'workspace') {
@@ -272,6 +374,8 @@ function locateSearchResult(target) {
 function closeWorkspaceSearch() {
   if (searchOverlay.hidden) return;
   searchOverlay.hidden = true;
+  searchInput.setAttribute('aria-expanded', 'false');
+  cancelFileSearch();
   searchInput.blur();
   hitRegion();
   reportSlots();
@@ -283,12 +387,14 @@ function openWorkspaceSearch() {
   if (typeof closeChooseMenu === 'function') closeChooseMenu();
   if (typeof closeDockEditor === 'function') closeDockEditor();
   if (settingsDialog.open || confirmDialog.open) return;
-  searchActiveIdx = 0;
   searchOverlay.hidden = false;
-  renderSearchResults();
+  fileTitle.textContent = fileTitle.title = '本机搜索';
+  searchInput.setAttribute('aria-expanded', 'true');
+  requestFileSearch();
   hitRegion();
   reportSlots();
   requestAnimationFrame(() => {
+    if (!isWorkspaceSearchOpen()) return;
     searchInput.focus({ preventScroll: true });
     searchInput.select();
   });
@@ -304,28 +410,31 @@ if (searchToggle) {
 searchOverlay.addEventListener('pointerdown', e => {
   if (e.target === searchOverlay) closeWorkspaceSearch();
 });
-searchInput.addEventListener('input', () => {
-  searchActiveIdx = 0;
-  renderSearchResults();
-});
-searchInput.addEventListener('keydown', e => {
+searchInput.addEventListener('compositionend', () => requestFileSearch());
+searchInput.addEventListener('input', e => requestFileSearch({composing:e.isComposing}));
+searchOverlay.addEventListener('keydown', e => {
+  if (e.isComposing || e.keyCode === 229) return;
   if (e.key === 'Escape') {
     e.preventDefault();
     e.stopPropagation();
     closeWorkspaceSearch();
     return;
   }
-  if (e.key === 'ArrowDown') {
+  if (e.key === 'Tab') {
     e.preventDefault();
-    if (!searchResults.length) return;
-    searchActiveIdx = (searchActiveIdx + 1) % searchResults.length;
-    syncSearchActiveOption();
+    (e.target === searchInput ? fileSettings : searchInput).focus({preventScroll:true});
     return;
   }
-  if (e.key === 'ArrowUp') {
+  if (e.target !== searchInput) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     if (!searchResults.length) return;
-    searchActiveIdx = (searchActiveIdx - 1 + searchResults.length) % searchResults.length;
+    const down = e.key === 'ArrowDown';
+    if (e.ctrlKey || e.metaKey) {
+      searchActiveIdx = down && searchResults.length > workspaceMatchCount ? workspaceMatchCount : 0;
+    } else {
+      searchActiveIdx = (searchActiveIdx + (down ? 1 : -1) + searchResults.length) % searchResults.length;
+    }
     syncSearchActiveOption();
     return;
   }

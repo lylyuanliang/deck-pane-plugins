@@ -1,5 +1,5 @@
 // 展开视图把一面的多行平铺展示。移动时以整面为单位去重，保留其他面上的独立引用。
-function planEntryMove(all, from, to, key) {
+function planEntryMove(all, from, to, key, preferredRow) {
   if (!Number.isInteger(from) || !Number.isInteger(to) || from === to) return null;
   const source = all[from]?.rows, target = all[to]?.rows;
   if (!source?.length || !target?.length) return null;
@@ -8,13 +8,18 @@ function planEntryMove(all, from, to, key) {
   if (!item) return null;
   const owns = row => !!item.cardId && row.sourceId === item.cardId;
   const present = target.find(row => row.items.some(matchesKey));
-  const destination = target.find(owns) || present || target.find(row => !row.sourceId) || target[0];
+  const destination = target.find(owns) || present || target[preferredRow] || target.find(row => !row.sourceId) || target[0];
   function update(row, add) {
     const keep = row.items.filter(t => !matchesKey(t));
     if (add) {
       const index = row.items.findIndex(matchesKey);
-      if (index < 0) keep.push(item);
-      else keep.splice(index, 0, row.items[index]);
+      // 手动移动后即归用户管理，撤销之前的智能整理不应再移除它。
+      let picked = index < 0 ? item : row.items[index];
+      if (picked.organizeStamp != null) {
+        const {organizeStamp, ...manual} = picked;
+        picked = manual;
+      }
+      keep.splice(index < 0 ? keep.length : index, 0, picked);
     }
     const result = {...row, items:keep};
     // 仅改所属容器的排除表。移出后重新同步不能回弹，移回时恢复自动跟踪。
@@ -52,77 +57,120 @@ function isOverDock(x, y) {
   return x >= r.left - padPx && x <= r.right + padPx && y >= r.top - padPx && y <= r.bottom + padPx;
 }
 
-function removeItemFromSpace(spaceIndex, item) {
-  const space = spaces[spaceIndex];
-  if (!space) return false;
-  const key = idOf(item);
-  let removed = false;
-  for (const row of space.rows) {
-    const before = row.items.length;
-    row.items = row.items.filter(t => idOf(t) !== key);
-    if (row.items.length !== before) {
-      removed = true;
-      if (item.cardId && row.sourceId === item.cardId) {
-        const excluded = new Set(row.excluded);
-        excluded.add(item.itemId);
-        row.excluded = [...excluded];
-      }
+// 使用一行虚拟分区表示 Dock，只在全部入口合法、容量足够后一次提交。
+const dockSource = -1;
+function planEntryBatch(all, dockItems, entries, to, preferredRow) {
+  const dockIndex = all.length;
+  const valid = i => i === dockSource || (Number.isInteger(i) && i >= 0 && i < all.length);
+  if (!entries.length || !valid(to)) return null;
+  const target = to === dockSource ? dockIndex : to;
+  const draft = all.map(s => ({rows:s.rows}));
+  draft.push({rows:[{items:dockItems}]});
+  const touched = new Set(), seen = new Set();
+  let count = 0, merged = 0;
+  for (const {from, item} of entries) {
+    if (!item || !valid(from)) return null;
+    if (from === to) continue;
+    const key = idOf(item), ref = JSON.stringify([from,key]);
+    if (seen.has(ref)) continue;
+    seen.add(ref);
+    const source = from === dockSource ? dockIndex : from;
+    const next = planEntryMove(draft, source, target, key, from === dockSource ? preferredRow : undefined);
+    if (!next) return null;
+    draft[source].rows = next.source;
+    draft[target].rows = next.target;
+    if (from !== dockSource) touched.add(from);
+    if (next.merged) merged++;
+    count++;
+  }
+  if (!count) return null;
+  const nextPins = draft[dockIndex].rows[0].items;
+  if (nextPins.length > 8) return {overflow:nextPins.length - 8};
+  if (to !== dockSource) touched.add(to);
+  return {draft, indices:[...touched], nextPins, count, merged};
+}
+
+function commitEntryBatch(entries, to) {
+  const next = planEntryBatch(spaces, pins, entries, to, !expanded && to === active ? openRow : 0);
+  if (!next) return;
+  if (next.overflow) return showNote('Dock 最多 8 项，还需腾出 '+next.overflow+' 个位置，本次未移动');
+  clearEntrySelection();
+  for (const i of next.indices) spaces[i].rows = next.draft[i].rows;
+  if (next.nextPins !== pins) {
+    pins = next.nextPins;
+    manualPins = true;
+    drawDock();
+  }
+  refreshAtlasContent(next.indices);
+  if (expanded && to !== dockSource) mark(to);
+  void persist();
+  const where = to === dockSource ? 'Dock' : '「'+spaces[to].name+'」';
+  showNote('已移至 '+where+' · '+next.count+' 项'+(next.merged ? '，合并重复 '+next.merged+' 项' : ''));
+}
+
+// 保留按钮与源分区的对应关系，避免同一路径在多个面上的独立入口被误选。
+const entrySelection = new Map();
+let entryAnchor = null, selectionNotice = null, selectionObserver = null;
+function dragEntryFor(button) {
+  if (!button?.isConnected) return null;
+  if (dock.contains(button)) {
+    const item = pins[apps.indexOf(button)];
+    return item ? {button,from:dockSource,item} : null;
+  }
+  if (expanded ? !stack.contains(button) : activeHostCardId || !panel.contains(button)) return null;
+  const meta = entryMeta.get(button);
+  if (!meta || !spaces[meta.spaceIndex]) return null;
+  return {button,from:meta.spaceIndex,item:meta.item};
+}
+function currentEntry(entry) {
+  const now = dragEntryFor(entry.button);
+  return now?.item === entry.item && now.from === entry.from;
+}
+function deselectEntry(button) {
+  button.classList.remove('entrySelected');
+  button.removeAttribute('aria-pressed');
+  entrySelection.delete(button);
+}
+function clearEntrySelection() {
+  selectionObserver?.disconnect();
+  selectionNotice?.remove();
+  for (const button of entrySelection.keys()) deselectEntry(button);
+  entryAnchor = null;
+}
+function checkEntrySelection() {
+  if ([...entrySelection.values()].every(currentEntry)) return;
+  cancelEntryDrag();
+}
+function selectEntry(entry, extend, additive) {
+  const {button, from} = entry;
+  const inDock = from === dockSource;
+  if (entryAnchor && (!currentEntry(entryAnchor) || (entryAnchor.from === dockSource) !== inDock)) clearEntrySelection();
+  let selected = [entry];
+  if (extend && entryAnchor) {
+    const buttons = inDock ? apps : [...(expanded ? stack : panel).querySelectorAll('button.entry')];
+    const start = buttons.indexOf(entryAnchor.button), end = buttons.indexOf(button);
+    if (start >= 0 && end >= 0) selected = buttons.slice(Math.min(start,end),Math.max(start,end)+1).map(dragEntryFor).filter(Boolean);
+    if (!additive) for (const b of entrySelection.keys()) deselectEntry(b);
+  } else {
+    entryAnchor = entry;
+    if (!extend && entrySelection.has(button)) {
+      deselectEntry(button);
+      selected = [];
     }
   }
-  return removed;
-}
-
-function moveItemToDock(fromIndex, item) {
-  if (!item || readOnly) return false;
-  const key = idOf(item);
-  const alreadyPinned = pins.some(p => idOf(p) === key);
-  if (!alreadyPinned && pins.length >= 8) {
-    showNote('Dock 最多 8 项，请先移出一项');
-    return false;
+  for (const item of selected) {
+    entrySelection.set(item.button,item);
+    item.button.classList.add('entrySelected');
+    item.button.setAttribute('aria-pressed','true');
   }
-  if (!alreadyPinned) {
-    pins.push(item);
-    manualPins = true;
-  }
-  removeItemFromSpace(fromIndex, item);
-  invalidatePanelCache([fromIndex]);
-  drawDock();
-  if (expanded) refreshAtlasContent([fromIndex]);
-  else { drawPanel(); updateHeader(); }
-  void prepareFaces([fromIndex]);
-  void persist();
-  showNote(alreadyPinned ? '已在 Dock 中，已从当前工作区移出' : '已移至 Dock：「' + item.name + '」');
-  return true;
-}
-
-function moveDockItemToSpace(pinIndex, targetSpaceIndex) {
-  if (readOnly) return false;
-  const item = pins[pinIndex];
-  const space = spaces[targetSpaceIndex];
-  if (!item || !space) return false;
-  const rowIndex = !expanded && targetSpaceIndex === active && space.rows[openRow] ? openRow : 0;
-  const row = space.rows[rowIndex];
-  if (!row) return false;
-  const key = idOf(item);
-  const merged = space.rows.some(r => r.items.some(t => idOf(t) === key));
-  if (!merged) {
-    row.items.push(item);
-  }
-  pins.splice(pinIndex, 1);
-  manualPins = true;
-  invalidatePanelCache([targetSpaceIndex]);
-  drawDock();
-  if (expanded) {
-    refreshAtlasContent([targetSpaceIndex]);
-    mark(targetSpaceIndex);
-  } else {
-    drawPanel();
-    updateHeader();
-  }
-  void prepareFaces([targetSpaceIndex]);
-  void persist();
-  showNote((merged ? '已从 Dock 移回「' : '已移至「') + space.name + '」');
-  return true;
+  if (!entrySelection.size) return clearEntrySelection();
+  selectionNotice ||= node('div','entrySelectionCount');
+  selectionNotice.setAttribute('role','status');
+  selectionNotice.textContent = '已选 '+entrySelection.size+' 项　·　拖动移至目标　·　Esc 取消';
+  if (!selectionNotice.isConnected) host.append(selectionNotice);
+  // 仅多选期间观察局部 DOM；宿主刷新、换页或切换视图后立即清理过期选择。
+  selectionObserver ||= new MutationObserver(checkEntrySelection);
+  selectionObserver.observe(inDock ? dock : expanded ? stack : panel,{childList:true,subtree:true});
 }
 
 function isOverPane(x, y) {
@@ -180,7 +228,7 @@ function positionEntryDrag(now) {
   const scrolling = !overDock && scrollEntryEdge(d, now);
   d.time = now;
   const hit = overDock ? -1 : entryDropIndex(d.x, d.y);
-  const to = !d.fromDock && hit === d.from ? -1 : hit;
+  const to = d.entries.every(entry => entry.from === hit) ? -1 : hit;
   if (d.overDock !== overDock || d.to !== to) {
     highlightEntryDrop(d.to, false);
     highlightDockDrop(overDock);
@@ -190,11 +238,8 @@ function positionEntryDrag(now) {
     if (d.fromDock) {
       d.label.textContent = to >= 0 ? '移回 ' + spaces[to].name : '拖到上方工作区移回';
     } else if (overDock) {
-      d.label.textContent = pins.some(p => idOf(p) === idOf(d.item))
-        ? '移出工作区（已在 Dock 中）'
-        : pins.length >= 8
-          ? 'Dock 已满（最多 8 项）'
-          : '移至 Dock';
+      const size = new Set([...pins.map(idOf), ...d.entries.map(entry => idOf(entry.item))]).size;
+      d.label.textContent = size > 8 ? 'Dock 还需腾出 '+(size-8)+' 个位置' : '移至 Dock';
     } else if (to >= 0) {
       d.label.textContent = '移至 ' + spaces[to].name;
     } else {
@@ -215,14 +260,18 @@ function trackEntryDrag(e) {
     if (Math.hypot(d.x-d.startX, d.y-d.startY) < d.threshold) return;
     suppressEntryClick = true;
     fromScrolling = false;
-    d.button.classList.add('entryOrigin');
+    for (const entry of d.entries) entry.button.classList.add('entryOrigin');
     host.classList.add('entryDragging');
     d.ghost = node('div','entryGhost');
     d.ghost.setAttribute('aria-hidden','true');
     const caption = node('div','');
     d.label = node('small','',d.fromDock ? '拖到上方工作区移回' : (expanded ? '拖到其他工作区或 Dock' : '拖到底部 Dock'));
-    caption.append(node('b','',d.item.name), d.label);
+    caption.append(node('b','',d.entries.length > 1 ? '移动 '+d.entries.length+' 项' : d.item.name), d.label);
     d.ghost.append(icon(d.item), caption);
+    if (d.entries.length > 1) {
+      d.ghost.classList.add('entryGhostBatch');
+      d.ghost.append(node('strong','',String(d.entries.length)));
+    }
     host.append(d.ghost);
     d.width = d.ghost.offsetWidth;
     d.height = d.ghost.offsetHeight;
@@ -242,6 +291,10 @@ function finishEntryDrag(e) {
   if (!e) suppressEntryClick = true;
   // 普通点击要等浏览器派发 click 后再让宿主替换按钮。
   if (!d.ghost) {
+    if (e && (d.extend || d.additive)) {
+      suppressEntryClick = true;
+      if (currentEntry(d)) selectEntry(d, d.extend, d.additive);
+    } else if (e) clearEntrySelection();
     if (e) setTimeout(notify,0);
     else notify();
     return;
@@ -251,67 +304,36 @@ function finishEntryDrag(e) {
   highlightEntryDrop(d.to, false);
   highlightDockDrop(false);
   pane.classList.remove('entryTarget');
-  d.button.classList.remove('entryOrigin');
+  for (const entry of d.entries) entry.button.classList.remove('entryOrigin');
   host.classList.remove('entryDragging');
   try {
-    if (!e || moving || suspended || readOnly || !d.button.isConnected) return;
-    if (d.fromDock) {
-      const to = entryDropIndex(e.clientX, e.clientY);
-      if (to >= 0) moveDockItemToSpace(d.pinIndex, to);
-      return;
-    }
-    if (isOverDock(e.clientX, e.clientY)) {
-      moveItemToDock(d.from, d.item);
-      return;
-    }
-    if (!expanded) return;
+    if (!e || moving || suspended || readOnly || !d.entries.every(currentEntry)) return;
+    if (!d.fromDock && isOverDock(e.clientX,e.clientY)) return commitEntryBatch(d.entries,dockSource);
     const to = entryDropIndex(e.clientX,e.clientY);
-    const next = planEntryMove(spaces,d.from,to,idOf(d.item));
-    if (!next) return;
-    spaces[d.from].rows = next.source;
-    spaces[to].rows = next.target;
-    refreshAtlasContent([d.from,to]);
-    mark(to);
-    showNote((next.merged ? '已合并到' : '已移至')+'「'+spaces[to].name+'」');
-    persist();
+    if (to >= 0 && (expanded || d.fromDock)) commitEntryBatch(d.entries,to);
   } finally { notify(); }
 }
 
-function cancelEntryDrag() { finishEntryDrag(null); }
+function cancelEntryDrag() { finishEntryDrag(null); clearEntrySelection(); }
 
 document.addEventListener('pointerdown', e => {
   if (entryDrag || (e.isTrusted && !e.isPrimary)) return;
   suppressEntryClick = false;
-  if (e.button !== 0 || moving || suspended || readOnly || !editor.hidden || !form.hidden) return;
-  const dockBtn = e.target.closest?.('.dock .app');
-  if (dockBtn && dock.contains(dockBtn)) {
-    const pinIndex = apps.indexOf(dockBtn);
-    const item = pins[pinIndex];
-    if (pinIndex < 0 || !item) return;
-    entryDrag = {id:e.pointerId,button:dockBtn,fromDock:true,pinIndex,from:-1,item,to:-1,overDock:false,
-      startX:e.clientX,startY:e.clientY,threshold:e.pointerType === 'touch' ? 10 : 6,frame:0};
-    try { dockBtn.setPointerCapture(e.pointerId); } catch { /* 合成事件可能没有活跃指针。 */ }
+  if (e.button !== 0) return;
+  const button = e.target.closest?.('.dock .app, button.entry');
+  const source = dragEntryFor(button);
+  if (!source || moving || suspended || readOnly || !editor.hidden || !form.hidden) {
+    clearEntrySelection();
     return;
   }
-  const button = e.target.closest?.(expanded ? '.sheet .entry' : '.pane .panel .entry');
-  if (!button) return;
-  let from = -1, item = null;
-  if (expanded) {
-    if (!stack.contains(button)) return;
-    const sheet = button.closest('.sheet');
-    if (sheet?.dataset.cardSlotSection) return;
-    from = [...stack.children].indexOf(sheet);
-    item = contents(from)[[...sheet.querySelectorAll('.entry')].indexOf(button)];
-  } else {
-    if (activeHostCardId || !panel.contains(button)) return;
-    from = active;
-    const rowItems = spaces[active]?.rows[openRow]?.items || [];
-    item = rowItems[[...panel.querySelectorAll('.entry')].indexOf(button)];
-  }
-  if (!item) return;
-  entryDrag = {id:e.pointerId,button,fromDock:false,pinIndex:-1,from,item,to:-1,overDock:false,startX:e.clientX,startY:e.clientY,
+  checkEntrySelection();
+  const additive = e.ctrlKey || e.metaKey, extend = e.shiftKey;
+  if (!additive && !extend && !entrySelection.has(button)) clearEntrySelection();
+  const entries = entrySelection.has(button) ? [...entrySelection.values()] : [source];
+  entryDrag = {...source,entries,additive,extend,fromDock:source.from === dockSource,
+    id:e.pointerId,to:-1,overDock:false,startX:e.clientX,startY:e.clientY,
     threshold:e.pointerType === 'touch' ? 10 : 6,frame:0};
-  // 只在当前沙箱内捕获指针，不使用会把文件路径带出沙箱的系统拖放。
+  // 只在沙箱内捕获指针，不使用会把文件路径带出沙箱的系统拖放。
   try { button.setPointerCapture(e.pointerId); } catch { /* 合成事件可能没有活跃指针。 */ }
 }, true);
 document.addEventListener('pointermove',trackEntryDrag,{capture:true,passive:false});
@@ -325,13 +347,19 @@ document.addEventListener('dragstart', e => {
   if (e.target.closest?.('.entry, .dock .app')) e.preventDefault();
 });
 document.addEventListener('click', e => {
-  if (!suppressEntryClick) return;
+  if (!suppressEntryClick) {
+    if (!e.ctrlKey && !e.metaKey && !e.shiftKey) return;
+    const entry = dragEntryFor(e.target.closest?.('.dock .app, button.entry'));
+    if (!entry) return;
+    if (!moving && !suspended && !readOnly && editor.hidden && form.hidden) selectEntry(entry,e.shiftKey,e.ctrlKey||e.metaKey);
+  }
   suppressEntryClick = false;
   e.preventDefault();
   e.stopImmediatePropagation();
 },true);
 document.addEventListener('keydown', e => {
-  if (!entryDrag) { suppressEntryClick = false; return; }
+  if (!entryDrag) suppressEntryClick = false;
+  if (!entryDrag && !entrySelection.size) return;
   if (e.key === 'Escape') {
     e.preventDefault();
     e.stopImmediatePropagation();

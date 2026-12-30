@@ -15,7 +15,7 @@ const tokens = Object.entries(JSON.parse(read(theme.tokens))).map(([key,value]) 
 read(theme.css);
 
 // 宿主按 srcDoc 装载单页，沙箱无法引用相邻的本地文件。
-const scripts = ['geometry', 'navigation', 'scene', 'bridge', 'library', 'controls', 'thumbnails', 'views', 'atlas', 'drag', 'organizer', 'scenes', 'palettes', 'orbital-models', 'story-models', 'model-stage', 'settings', 'search', 'dock-editor', 'boot'].map(name => read('src/' + name + '.js'));
+const scripts = ['geometry', 'navigation', 'scene', 'bridge', 'library', 'controls', 'thumbnails', 'views', 'slot-height', 'atlas', 'drag', 'organizer', 'scenes', 'palettes', 'orbital-models', 'story-models', 'model-stage', 'settings', 'engines', 'search', 'dock-editor', 'boot'].map(name => read('src/' + name + '.js'));
 const code = "(() => {\n'use strict';\n" + scripts.join('\n') + '\n})();';
 new Script(code);
 // 小预览与整屏背景分开，打开设置时无需同时解码三张大图。

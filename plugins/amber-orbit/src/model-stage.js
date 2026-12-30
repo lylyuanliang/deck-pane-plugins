@@ -2,7 +2,6 @@ const modelDrawers={scroll:drawScroll,wheel:drawWheel,race:drawRace,shelf:drawSh
 let modelId='dice', modelPosition=0, modelDirection=1;
 const modelAnchors=[];
 const originalBadge=summon.querySelector('svg').innerHTML;
-const originalMark=q('.wordmark svg').innerHTML;
 const isDie=()=>modelId==='dice';
 function modelLabel(){
  const label=(opened?'收起':'唤出')+navigation[modelId].short;
@@ -17,11 +16,9 @@ function applyModel(id,preview=false){
  const fi = activeFaceIndex();
  modelPosition=fi;attitude=target(fi);
  const model=navigation[modelId],icon='<path d="'+model.icon+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>';
- q('.wordmark svg').innerHTML=isDie()?originalMark:'<g transform="scale(1.32)">'+icon+'</g>';
  summon.querySelector('svg').innerHTML=isDie()?originalBadge:
   '<rect x="2" y="2" width="60" height="60" rx="16" fill="var(--td-amber-badge-bg)" stroke="var(--rim)"/><g transform="translate(8 8) scale(2)" color="var(--pale)">'+icon+'</g>';
  modelLabel();
- q('.gesture').textContent=model.hint+(isDie()?'':'　·　滚轮切换');
  cv.setAttribute('aria-label',model.name+'，'+model.hint);
  updateHeader();
  if(expanded)spaces.forEach((_,i)=>renderGem(i));
@@ -90,7 +87,7 @@ function modelNode(ctx,i,x,y,r,options,colors,record){
  ctx.restore();
  ctx.restore();
 }
-function drawModel(energy){
+function drawModel(energy,arrival){
  const n=Math.max(1,faceCount()),colors=modelColors();
  paths=[];modelAnchors.length=0;
  cx.save();cx.scale(cv.width/500,cv.height/500);
@@ -100,6 +97,15 @@ function drawModel(energy){
   node:(i,x,y,r,opts={})=>modelNode(cx,i,x,y,r,opts,colors,true)
  });
  cx.restore();
+ const point=modelAnchors[activeFaceIndex()];
+ if(point&&energy>.02&&motion()){
+  const x=point.x*cv.width,y=point.y*cv.height,r=point.r*cv.width;
+  // 沿选中节点的外侧勾出双轨，避免遮挡中心的应用图标。
+  for(let j=0;j<2;j++){
+   drawWake(cx,trail[j]??=[],x+(j?1:-1)*r*.84,y,performance.now(),energy*.86,1.3);
+  }
+  focusArcs(cx,x,y,r,arrival);
+ }else trail=[];
 }
 function drawModelGem(ctx,i,s){
  const square=['wheel','shelf'].includes(modelId);
@@ -127,12 +133,12 @@ function nearestModel(extra=0){
 // 每个模型单独编排出场、切换和落位。只在手势或动画期间申请下一帧。
 const modelMotions={
  scroll:['scaleY(.035)','translateY(-6%) scaleY(.94)',680],
- wheel:['translateY(18%) scale(.62)','rotate(-5deg)',850],
- race:['translateX(-85%) skewX(-22deg) scale(.6)','translateX(-6%) skewX(-6deg)',520],
+ wheel:['translateY(10%) scale(.72)','translateY(8px)',850],
+ race:['translateX(-32%) skewX(-12deg) scale(.76)','translateX(-12px) skewX(-1deg)',520],
  shelf:['perspective(700px) rotateY(-78deg)','perspective(700px) rotateY(-9deg)',610],
- galaxy:['rotate(-150deg) scale(.08)','rotate(-12deg) scale(.89)',920],
- cards:['translateY(50%) rotate(-36deg) scale(.3)','rotate(-8deg) translateY(5%)',570],
- tree:['translateY(42%) scale(.05)','translateY(5%) scale(.9)',790]
+ galaxy:['rotate(-60deg) scale(.24)','scale(.97)',920],
+ cards:['translateY(30%) rotate(-19deg) scale(.35)','rotate(-1.3deg) translateY(1.5%)',570],
+ tree:['scale(.06)','translateY(6px) scale(.98)',790]
 };
 function settleModel(kind){
  const intro=kind==='intro'||kind==='preview',id=sceneId;
@@ -153,21 +159,28 @@ function settleModel(kind){
  busy=true;opening=intro;orbit.classList.add('hot');
  if(intro){
   fx(cv,[{transform:entry,opacity:0},{opacity:1,offset:.36},{transform:'none'}],duration);
-  if(kind==='intro')fx(pane,[{opacity:0,transform:shift},{opacity:1,transform:'none'}],duration*.8);
+  if(kind==='intro'){
+   cast();
+   if(!activeHostCardId)fx(pane,[{opacity:0,transform:shift},{opacity:1,transform:'none'}],duration*.62,duration*.2);
+  }
  }
- let revealed=false;
+ let revealed=false,linked=false;
  const start=performance.now();
  const frame=now=>{
   if(id!==sceneId)return;
   const t=clamp((now-start)/duration),rise=1-Math.pow(1-t,3);
   const energy=Math.sin(PI*t);
-  const bounce=['wheel','cards','tree'].includes(modelId)?Math.sin(t*PI*2)*t*.055:0;
+  const bounce=['wheel','cards','tree'].includes(modelId)?Math.sin(t*PI*2)*t*.028:0;
   modelPosition=from+distance*(rise-bounce);
   if(!revealed&&t>=.25){
    revealed=true;
-   if(!intro)fx(pane,[{opacity:.56,transform:shift},{opacity:1,transform:'none'}],duration*.7);
+   if(!intro&&!activeHostCardId)fx(pane,[{opacity:.8,transform:shift},{opacity:1,transform:'none'}],duration*.53);
   }
-  if(t<1){render(1,0,energy);animation=requestAnimationFrame(frame)}
+  if(t<1){
+   render(1,0,energy,clamp((t-.34)/.66));
+   if(!linked&&t>=(intro?.6:.48)){linked=true;lightToPanel()}
+   animation=requestAnimationFrame(frame);
+  }
   else finish();
  };
  animation=requestAnimationFrame(frame);

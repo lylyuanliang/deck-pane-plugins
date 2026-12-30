@@ -49,6 +49,7 @@ function applyContext(msg) {
     const prevCardsSig = JSON.stringify(hostCards);
     // 防御性过滤已隐藏卡片及默认仅由胶囊/设置窗承载的 reminder-board
     hostCards = workspace.cards.filter(c => c && !c.hidden && c.pluginTypeId !== 'reminder-board');
+    forgetRemovedSlots(hostCards);
     if (activeHostCardId && !hostCards.some(c => c.id === activeHostCardId)) {
       activeHostCardId = null;
     }
@@ -75,6 +76,7 @@ function applyContext(msg) {
     loadOriginalIcons(msg.config?.icons);
     const state = msg.config?.orbit;
     if (validState(state)) {
+      skipInitialOrganize = state.version === 3;
       if (state.version === 2) {
         // 从旧版含多级下拉/通用卡污染的存档平滑升级：重置为 4 个扁平类型分区，Dock 默认留空等用户自添。
         spaces = fresh();
@@ -123,6 +125,7 @@ function start() {
   preferences=normalizePreferences(preferences,spaces.length);
   if(!Object.hasOwn(palettes,preferences.palette))preferences.palette='amber';
   applyPalette(preferences.palette);
+  previewDesktopBackground(preferences.nativeBackground);
   mesh = geometry(Math.max(4, faceCount()));
   applyModel(preferences.model);
   drawPanel(); drawDock(); openScene();

@@ -1,14 +1,22 @@
 #orbital-dice .ops .searchToggle{min-width:38px;width:38px;min-height:40px;height:40px;padding:0;justify-content:center;border-radius:14px;color:var(--pale2)}
 #orbital-dice .ops .searchToggle:hover{color:var(--paper)}
 #orbital-dice .ops .searchToggle svg{display:block;flex:none;width:18px;height:18px}
-#orbital-dice .searchOverlay{position:fixed;inset:0;z-index:45;display:flex;align-items:flex-start;justify-content:center;padding:min(12vh,96px) 16px 24px;background:var(--td-amber-atlas-modes)}
+#orbital-dice .searchOverlay{position:fixed;inset:0;z-index:45;display:flex;align-items:flex-start;justify-content:center;padding:min(9vh,76px) 12px 12px;background:var(--td-amber-atlas-modes)}
 #orbital-dice .searchOverlay[hidden]{display:none}
-#orbital-dice .searchPanel{width:min(560px,94vw);max-height:min(72vh,540px);display:flex;flex-direction:column;border-radius:20px;border:1px solid var(--td-card-border);background:linear-gradient(150deg,var(--td-amber-option),var(--td-amber-stage));box-shadow:0 22px 64px var(--td-amber-halo),inset 0 1px var(--td-amber-panel-rim);overflow:hidden;color:var(--td-text-primary)}
+#orbital-dice .searchPanel{width:min(620px,94vw);height:min(80vh,644px);display:grid;grid-template-rows:auto minmax(0,1.12fr) auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);border-radius:20px;border:1px solid var(--td-card-border);background:linear-gradient(150deg,var(--td-amber-option),var(--td-amber-stage));box-shadow:0 22px 64px var(--td-amber-halo),inset 0 1px var(--td-amber-panel-rim);overflow:hidden;color:var(--td-text-primary)}
+#orbital-dice .searchPanel.searchSparse{grid-template-rows:auto min(108px,20vh) auto minmax(0,1fr) auto}
 #orbital-dice .searchHead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--td-card-border);flex:none}
 #orbital-dice .searchHead svg{width:17px;height:17px;color:var(--td-text-muted);flex:none}
 #orbital-dice .searchInput{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--td-text-primary);font:inherit;font-size:15px;line-height:1.4;user-select:text;padding:2px 0}
 #orbital-dice .searchInput::placeholder{color:var(--td-text-muted)}
 #orbital-dice .searchKbd{flex:none;font:500 11px/1 var(--td-font-mono,Consolas,monospace);color:var(--td-text-muted);padding:4px 7px;border-radius:7px;border:1px solid var(--td-card-border);background:var(--td-item-bg)}
+#orbital-dice .searchFileBar{display:flex;align-items:center;gap:10px;padding:7px 16px;border-block:1px solid var(--td-card-border);background:linear-gradient(105deg,var(--td-amber-count-bg),transparent)}
+#orbital-dice .searchFileTitle,#orbital-dice .searchFileHint{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#orbital-dice .searchFileTitle{flex:0 0 auto;max-width:60%;font-size:13px;font-weight:600;color:var(--td-text-primary)}
+#orbital-dice .searchFileTitle:before{content:"";display:inline-block;vertical-align:1px;width:7px;height:7px;border-radius:50%;margin-right:9px;background:var(--td-accent);box-shadow:0 0 0 4px var(--td-amber-count-bg)}
+#orbital-dice .searchFileHint{flex:1;font-size:12px;color:var(--td-text-muted)}
+#orbital-dice .searchFiles{background:linear-gradient(180deg,var(--td-amber-count-bg),transparent 62%)}
+#orbital-dice .searchFiles .searchBadge{font-family:inherit}
 #orbital-dice .searchBody{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--td-amber-scrollbar) transparent;padding:8px}
 #orbital-dice .searchGroupLabel{padding:7px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--td-text-muted)}
 #orbital-dice .searchRow{display:flex;align-items:center;gap:4px}
@@ -21,9 +29,17 @@
 #orbital-dice .searchTitle{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #orbital-dice .searchMeta{font-size:11.5px;color:var(--td-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #orbital-dice .searchLaunch{flex:none;height:28px;padding:0 9px;border-radius:8px;font-size:11.5px;color:var(--td-accent);background:var(--td-item-bg);border:1px solid var(--td-card-border);cursor:pointer}
-#orbital-dice .searchLaunch:hover{background:var(--td-accent);color:var(--td-on-accent);border-color:var(--td-accent)}
-#orbital-dice .searchEmpty{padding:26px 12px;text-align:center;font-size:13px;color:var(--td-text-muted)}
+#orbital-dice .searchLaunch:focus-visible,#orbital-dice .searchLaunch:hover{background:var(--td-accent);color:var(--td-on-accent);border-color:var(--td-accent)}
+#orbital-dice .searchEmpty{min-height:100%;padding:12px;display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.6;color:var(--td-text-muted);overflow-wrap:anywhere}
 #orbital-dice .searchFoot{display:flex;align-items:center;gap:14px;padding:8px 16px;border-top:1px solid var(--td-card-border);font-size:11.5px;color:var(--td-text-muted);flex:none}
+@media (max-height:520px),(max-width:460px){
+ #orbital-dice .searchOverlay{padding:8px}
+ #orbital-dice .searchPanel{height:min(94vh,580px)}
+ #orbital-dice .searchHead,#orbital-dice .searchFileBar{padding:5px 10px}
+ #orbital-dice .searchItem{padding:5px 8px}
+ #orbital-dice .searchFoot{display:none}
+ #orbital-dice .searchEmpty{padding:4px}
+}
 #orbital-dice .searchHit{outline:2px solid var(--td-accent)!important;outline-offset:2px;animation:amber-search-hit 1.4s ease-out}
 @keyframes amber-search-hit{
  0%{box-shadow:0 0 0 0 var(--td-accent)}

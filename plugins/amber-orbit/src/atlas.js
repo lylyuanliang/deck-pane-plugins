@@ -164,6 +164,7 @@ function buildAtlas(){
    gem.onclick=focusCard;gem.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focusCard()}};
    const slotBody=node('div','cardSlotBody');
    slotBody.dataset.slotCardId=card.id;
+   slotBody.style.height=slotHeight(card,0,Math.max(40,innerHeight),true)+'px';
    section.append(gem,slotBody);
    stack.append(section);
   });
@@ -171,6 +172,8 @@ function buildAtlas(){
   cardIndex.hidden=true;
  }
  const totalGems=Math.min(mesh.faces.length,stack.children.length);
+ if(hostCards.length)sizeCardAnchors(stack.querySelectorAll('.cardSlotBody'),Math.max(40,Math.floor(stack.getBoundingClientRect().height-36)));
+ watchSheetHeights();
  for(let i=0;i<totalGems;i++)renderGem(i);
  if(expanded)scheduleReportSlots();
 }
@@ -231,12 +234,12 @@ function transformAtlas(open,index=activeFaceIndex()){
  });
  const tiles=mesh.faces.slice(0,rows.length).map((f,i)=>{
   const b=dims[i],ty=b.top+b.height/2,tx=b.left+b.width/2;
-  const tile={ty,tx,gem:rows[i].querySelector('.gem'),lag:Math.min(.28,Math.abs(ty-oy)/bounds.height*.22)+.022*(i%3)};
+  const tile={ty,tx,history:[],gem:rows[i].querySelector('.gem'),lag:Math.min(.28,Math.abs(ty-oy)/bounds.height*.22)+.022*(i%3)};
   if(!isDie())return tile;
   return {...tile,f,dx:rot(attitude,f.d),end:straight(f),scale:b.width*flatSize(f)};
  });
  const smooth=x=>x*x*(3-2*x);
- let raf=0;const t0=performance.now(),duration=open?980:830;
+ let raf=0;const t0=performance.now(),duration=open?820:710;
  function finish(){
   if(!moving)return;
   cancelAnimationFrame(raf);finishTrip=null;moving=false;
@@ -249,12 +252,13 @@ function transformAtlas(open,index=activeFaceIndex()){
   else{
    expandedHostCardId=null;
    pane.classList.toggle('cardActive',!!activeHostCardId);
+   watchSheetHeights();
    render();stack.classList.remove('cardActive');stack.replaceChildren();indexView.replaceChildren();cardIndex.replaceChildren();
    reportSlots();
    scheduleReportSlots();
    if(!suspended && !document.hidden){
-    if(isDie()){reveal();pulse()}
-    else fx(pane,[{opacity:.6,transform:modelMotions[modelId][1]},{opacity:1,transform:'none'}],360);
+    lightToPanel();
+    if(isDie())pulse();
     if(isDie())fx(dial,[{opacity:.25,transform:'rotate(-55deg)'},{opacity:.8,transform:'none'}],420);
    }
   }
@@ -285,7 +289,7 @@ function transformAtlas(open,index=activeFaceIndex()){
      rows[i].style.transform='translate3d('+(-38*(1-appear))+'px,'+((oy-ty)*.11*(1-appear))+'px,0) scaleY('+(modelId==='scroll'?.1+.9*appear:1)+')';
     }
     if(y>-edge&&y<bounds.height+edge){
-     pieces.push({i,u,v,gem,edge,x,y,z:i===active?1:0,opacity:visibleRows[i]?1:1-k});
+     pieces.push({i,u,v,gem,edge,x,y,z:i===fi?1:0,opacity:visibleRows[i]?1:1-k});
     }
     return;
    }
@@ -305,17 +309,14 @@ function transformAtlas(open,index=activeFaceIndex()){
     pieces.push({i,u,v,gem,edge:s/flatSize(f),x,y,z:dx[2]*(1-k),opacity:1-(1-inView)*smooth(clamp((t-.42)/.40))});
    }
   });
-  // 细光沿着每个工作区的飞行轨迹散开，落位后消退。
-  ctx.save();ctx.globalCompositeOperation='lighter';
-  ctx.beginPath();ctx.rect(0,track.y,innerWidth,track.height);ctx.clip();
-  const wave=Math.sin(Math.PI*t);
-  for(const {x,y,i} of pieces){
-   for(let j=0;j<(isDie()?12:5);j++){
-    const a=j*2.4+i*1.3+t*.72,v=wave*(44+6*j);
-    const px=x+v*Math.cos(a),py=y+v*Math.sin(a);
-    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a)*v*.105,py+Math.sin(a)*v*.105);
-    ctx.lineWidth=1+(j%3)*.22;ctx.strokeStyle=isDie()?paint('flight'):paint('focus');ctx.globalAlpha=.59*wave*(j%4+1)/4;ctx.stroke();
-   }
+  // 以真实位移积累轨迹，反向合并自然反转。只为当前项绘制聚焦光环。
+  ctx.save();
+  ctx.beginPath();ctx.rect(0,track.y,spanWidth,track.height);ctx.clip();
+  const wave=Math.sin(Math.PI*p);
+  for(const {x,y,i,edge,opacity} of pieces){
+   const primary=i===fi;
+   drawWake(ctx,tiles[i].history,x,y,now,opacity*wave*(primary?1:.55),primary?1.56:.74);
+   if(primary)focusArcs(ctx,x,y,edge*.46,clamp((p-.53)/.47));
   }
   ctx.restore();
   pieces.sort((a,b)=>a.z-b.z);

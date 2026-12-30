@@ -32,3 +32,26 @@
 #orbital-dice .entryGhost :is(b,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #orbital-dice .entryGhost b{font-size:14px}
 #orbital-dice .entryGhost small{font-size:12px;color:var(--pale);margin-top:2px}
+/* 使用主题的选中色与对比色，列表、缩略图和 Dock 共用选择提示。 */
+#orbital-dice :is(.items .entry,.dock .app).entrySelected{
+  position:relative;outline:2px solid var(--td-amber-atlas-current-line);outline-offset:-2px;
+  background:var(--td-amber-atlas-current);box-shadow:inset 0 0 0 4px var(--td-amber-atlas-current);
+}
+#orbital-dice .dock .app.entrySelected{border-radius:28%}
+#orbital-dice .entrySelected::after,#orbital-dice .entryGhostBatch strong{
+  position:absolute;right:2px;top:2px;z-index:3;min-width:18px;height:18px;
+  display:grid;place-items:center;border-radius:12px;font-size:12px;line-height:1;
+  background:var(--td-amber-atlas-selected-top);color:var(--td-amber-atlas-selected-ink);
+  box-shadow:0 2px 6px var(--td-amber-atlas-gem-shadow);pointer-events:none;
+}
+#orbital-dice .entrySelected::after{content:"✓";font-weight:700}
+#orbital-dice .entryGhostBatch strong{right:auto;left:40px;top:4px;padding-inline:4px}
+#orbital-dice .entryGhostBatch{box-shadow:0 4px 0 var(--td-amber-atlas-current-line),0 10px 22px var(--td-amber-atlas-gem-shadow)}
+#orbital-dice .entrySelectionCount{
+  position:fixed;z-index:15;pointer-events:none;bottom:calc(var(--sz,56px) + 38px);left:50%;
+  transform:translateX(-50%);display:block;white-space:nowrap;
+  padding:7px 14px;font-size:12px;border-radius:18px;color:var(--td-amber-ink);
+  background:var(--td-amber-feedback-bg);border:1px solid var(--td-amber-feedback-border);
+  box-shadow:0 4px 16px var(--td-amber-atlas-gem-shadow);
+}
+#orbital-dice.entryDragging .entrySelectionCount{display:none}

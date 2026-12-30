@@ -25,7 +25,13 @@
 #orbital-dice .routing{padding:0;border:none;min-width:0;margin:14px 0 0;font-size:13px}
 #orbital-dice .routingHint{font-size:12px;color:var(--pale2);margin:0 0 8px}
 #orbital-dice .routingHint.active{color:var(--td-accent)}
-#orbital-dice .smartRow{margin:8px 0 4px}
+#orbital-dice .settings .backgroundTitle,#orbital-dice .backgroundTitle label,#orbital-dice .smartRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#orbital-dice .settings .backgroundTitle{justify-content:space-between}
+#orbital-dice .backgroundTitle label{font-size:13px;color:var(--paper);cursor:pointer}
+#orbital-dice .smartRow{margin:14px 0 6px}
+#orbital-dice .settings .undoOrganizeBtn{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--rim)}
+#orbital-dice .settings .undoOrganizeBtn:before{content:'↶';font-size:18px;line-height:1}
+#orbital-dice .settings .undoOrganizeBtn:disabled{color:var(--pale2);opacity:.58}
 #orbital-dice .smartOrganizeBtn{background:var(--wash);border:1px solid var(--rim);color:var(--td-accent)}
 #orbital-dice .smartOrganizeBtn:hover:not(:disabled){border-color:var(--td-accent)}
 #orbital-dice .settings :is(select,.keyword){font:inherit;border-radius:9px;color:var(--paper);background:var(--wash);border:1px solid var(--rim);padding:0 8px;min-width:0;min-height:36px;width:100%;max-width:none;letter-spacing:normal;text-align:left;appearance:auto;user-select:text}

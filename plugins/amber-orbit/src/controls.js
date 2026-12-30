@@ -642,7 +642,7 @@ function hideScene(){
  if(rm()){q('.layout').classList.add('off');return}
  if(isDie())cast(true);
  const id=sceneId,a=summon.getBoundingClientRect(),b=cv.getBoundingClientRect(),x=a.left+a.width*.5-b.left-b.width*.5,y=a.top+a.height*.5-b.top-b.height*.5;
- for(const node of [pane,q('.aura'),dial,q('.floor'),q('.halo'),q('.choose'),q('.gesture'),spark]){
+ for(const node of [pane,q('.aura'),dial,q('.floor'),q('.halo'),q('.choose'),spark]){
   node.getAnimations().forEach(a=>a.cancel());
   fx(node,[{opacity:1},{opacity:0,transform:'scale(.8)',offset:.56},{opacity:0}],415)
  }

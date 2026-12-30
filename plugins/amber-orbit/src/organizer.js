@@ -12,7 +12,7 @@ function normalizePreferences(input, count) {
   return {
     enabled: data.enabled === true && targetValid(data.target,count),
     target, rules, palette:typeof data.palette === 'string' ? data.palette : 'amber',
-    model:safeModel(data.model), economy:data.economy === true
+    model:safeModel(data.model), economy:data.economy === true, nativeBackground:data.nativeBackground === true
   };
 }
 function desktopKind(t) {
@@ -57,7 +57,7 @@ function routeDesktop(all,dockItems,before,after,renames,prefs) {
       if(!t.cardId){
         const key=idOf(t);
         if(renamed.has(key)) {
-          item={...t,...renamed.get(key)};
+          item=manualEntry({...t,...renamed.get(key)});
           changed=true;
         }else if(index>=0 && prefs.enabled && t.automatic && old.has(key) && !incoming.has(key)){
           changed=true;
@@ -81,13 +81,13 @@ function routeDesktop(all,dockItems,before,after,renames,prefs) {
     const space=all[i];
     if(!space)continue;
     const row=space.rows.find(r=>!r.sourceId)||space.rows[0];
-    row.items.push({...item,automatic:true});
+    row.items.push({...manualEntry(item),automatic:true});
     used.add(key); touched.add(i); added++;
   }
   return {indices:[...touched],added,dockChanged};
 }
 
-let desktopEpoch=0, baselineReady=false, queuedDesktop, retryDesktop=false;
+let desktopEpoch=0, baselineReady=false, queuedDesktop, retryDesktop=false, skipInitialOrganize=false;
 function onDesktopChange(payload) {
   if(!Array.isArray(payload?.shortcuts)){
     void loadDesktop(true);
@@ -117,9 +117,46 @@ function smartSpaceIndex(item) {
   if (tempIdx >= 0) return tempIdx;
   return 0;
 }
-function smartClassifyDesktop(items) {
+// 只有最近一批手动整理新增的引用带标记。用短校验值比对位置与内容，避免存档重复保存整条路径。
+function organizeStamp(item, si, ri) {
+  const value = JSON.stringify([si, ri, item.name, item.path, !!item.folder]);
+  let sum = 0;
+  for (let i=0; i<value.length; i++) sum = Math.imul(sum ^ value.charCodeAt(i),16777619);
+  return sum;
+}
+function undoableEntry(item, si, ri) {
+  return !item.cardId && item.automatic === true && Number.isInteger(item.organizeStamp) &&
+    item.organizeStamp === organizeStamp(item, si, ri);
+}
+function canUndoOrganize() {
+  return !readOnly && spaces.some((s,si) => s.rows.some((r,ri) =>
+    r.items.some(item => undoableEntry(item,si,ri))));
+}
+function undoOrganize() {
+  if (!canUndoOrganize()) return 0;
+  const touched = new Set();
+  let count = 0;
+  spaces.forEach((s,si) => s.rows.forEach((row,ri) => {
+    let write = 0;
+    for (const item of row.items) {
+      if (undoableEntry(item,si,ri)) {
+        touched.add(si);
+        count++;
+      } else {
+        row.items[write++] = manualEntry(item);
+      }
+    }
+    row.items.length = write;
+  }));
+  if (count) {
+    refreshAtlasContent([...touched]);
+    void persist();
+  }
+  return count;
+}
+function smartClassifyDesktop(items, manual=false) {
   if (readOnly || !items.length) return 0;
-  const placed = new Set();
+  const placed = new Set(pins.map(idOf));
   for (const s of spaces) {
     for (const r of s.rows) {
       for (const it of r.items) {
@@ -127,7 +164,7 @@ function smartClassifyDesktop(items) {
       }
     }
   }
-  let added = 0;
+  const additions = [];
   const touched = new Set();
   for (const item of items) {
     const key = idOf(item);
@@ -136,17 +173,25 @@ function smartClassifyDesktop(items) {
     const space = spaces[idx];
     if (!space) continue;
     const row = space.rows.find(r => !r.sourceId) || space.rows[0];
-    row.items.push({ ...item, automatic: true });
+    additions.push({item,idx,row});
     placed.add(key);
     touched.add(idx);
-    added++;
   }
-  if (added > 0) {
-    refreshAtlasContent([...touched]);
-    drawPanel();
-    void persist();
+  if (!additions.length) return 0;
+  if (manual) {
+    // 无变化的重复点击不能清掉之前的撤销机会。
+    for (const space of spaces) for (const row of space.rows) {
+      for (const item of row.items) delete item.organizeStamp;
+    }
   }
-  return added;
+  for (const {item,idx,row} of additions) {
+    const added = {...manualEntry(item), automatic:true};
+    if (manual) added.organizeStamp = organizeStamp(added,idx,spaces[idx].rows.indexOf(row));
+    row.items.push(added);
+  }
+  refreshAtlasContent([...touched]);
+  void persist();
+  return additions.length;
 }
 
 function consumeDesktop(){
@@ -167,7 +212,7 @@ function consumeDesktop(){
   cache.forEach((v,k)=>iconCache.set(k,v));
   let updated=[];
   const hadDesktopItems = spaces.some(s => s.rows.some(r => r.items.some(it => !it.cardId)));
-  if(!baselineReady && !readOnly && !hadDesktopItems && next.length){
+  if(!baselineReady && !skipInitialOrganize && !readOnly && !hadDesktopItems && next.length){
     const count = smartClassifyDesktop(next);
     if(count) showNote('已智能整理 '+count+' 个桌面入口');
   } else if(baselineReady && !readOnly){

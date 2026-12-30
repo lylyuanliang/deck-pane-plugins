@@ -6,7 +6,10 @@
 #orbital-dice .add{min-width:124px}
 #orbital-dice .flip{font-size:13px;min-height:40px;padding:0 12px;color:var(--pale2)}
 #orbital-dice .flip:hover{color:var(--paper)}
-#orbital-dice .pane.single{height:auto;min-height:min(346px,100%);max-height:100%}
+/* 用实际排版决定分区高度。管理面板为绝对定位，打开时仍使用独立的编辑空间。 */
+#orbital-dice .pane:has(>.editor[hidden]){height:auto;min-height:0;max-height:100%}
+#orbital-dice .pane:has(>.editor[hidden])>.panel{flex:0 1 auto;min-height:0}
+#orbital-dice .pane>:is(.top,.viewBar,nav){flex-shrink:0}
 #orbital-dice .pane .panel{justify-content:safe center;padding:8px 0 18px}
 #orbital-dice .pane .top{margin-bottom:8px;flex-wrap:wrap;gap:9px}
 #orbital-dice .pane .top strong{font-size:clamp(17px,1.65vw,22px)}
@@ -50,7 +53,7 @@
 #orbital-dice .plateDeleteBtn:hover:not(:disabled){opacity:1;color:var(--td-danger);background:var(--wash)}
 #orbital-dice .plateDeleteBtn:disabled{opacity:.25;cursor:not-allowed}
 #orbital-dice .cardIndexRow:hover .expandCardBtn,#orbital-dice .cardIndexRow .expandCardBtn:focus-visible{opacity:1;background:var(--wash)}
-#orbital-dice .cardSlotBody{width:100%;height:320px}
+#orbital-dice .cardSlotBody{width:100%;min-width:0}
 #orbital-dice .index strong{display:block;letter-spacing:1.2px;font-size:14px;font-weight:600;margin:5px 11px 13px;color:var(--td-amber-atlas-index-title)}
 #orbital-dice .index button{width:100%;justify-content:flex-start;gap:12px;min-height:clamp(38px,5.3vh,54px);padding:0 12px;color:var(--paper);font-size:calc(14px * var(--td-font-scale,1));border-radius:12px}
 #orbital-dice .index button i{font:12px Consolas,monospace;color:var(--td-amber-atlas-ordinal)}
@@ -110,7 +113,7 @@
 }
 @media(max-width:675px){
  #orbital-dice .layout{grid-template-columns:minmax(0,1fr)}
- #orbital-dice .ops .replay,#orbital-dice .wordmark span{display:none}
+ #orbital-dice .ops .replay{display:none}
  #orbital-dice .sheet,#orbital-dice .cardSlotSection{grid-template-columns:1fr;gap:0;padding:12px}
  #orbital-dice .cardSlotSection .gem{display:none}
  #orbital-dice .sheet .gem{position:absolute;width:54px;top:6px;left:8px}
@@ -119,11 +122,10 @@
  #orbital-dice .plateBar .tally{margin-right:auto}
  #orbital-dice .plateBar{gap:8px}
  #orbital-dice .items .entry span{font-size:12px}
- #orbital-dice .pane.single{height:auto;min-height:270px;max-height:none}
+ #orbital-dice .pane:has(>.editor[hidden]){max-height:none}
  #orbital-dice .pane .top{gap:6px}
  #orbital-dice .add{min-width:100px;padding-inline:10px}
  #orbital-dice .ops .flip{font-size:12px;padding-inline:6px}
- #orbital-dice .wordmark{font-size:16px;gap:5px}
 }
 
 #orbital-dice .previewBox:has(.photo) em{display:none}
@@ -134,17 +136,14 @@
  #orbital-dice .atlas .plateBar .modes{justify-self:start}
  #orbital-dice .atlas .plateBar .measure{gap:5px}
  #orbital-dice .atlas .plateBar .measure input{width:54px}
- #orbital-dice .pane .panel{min-height:130px}
  #orbital-dice .sheet .gem{max-width:54px}
  #orbital-dice .atlas .plateBar .modes button{padding-inline:6px}
  #orbital-dice .atlas .plateBar .measure output{display:none}
  #orbital-dice .sheet .items.v1{grid-template-columns:1fr}
 }
 @media(max-width:400px){
- #orbital-dice .wordmark{font-size:14px;letter-spacing:1px}
  #orbital-dice .add{min-width:86px}
  #orbital-dice .ops .flip{font-size:11px}
- #orbital-dice .pane .panel{min-height:165px}
  #orbital-dice .pane .viewBar .modes button{padding-inline:6px}
  #orbital-dice .pane .viewBar .measure output{display:none}
  #orbital-dice .pane .viewBar .measure input{width:57px}
@@ -153,8 +152,7 @@
 @media(max-width:675px) and (min-height:720px) {
  #orbital-dice .orbit{width:min(100%,34vh)}
  #orbital-dice .layout{gap:6px;padding-block:0}
- #orbital-dice .pane.single{min-height:0}
- #orbital-dice .pane .panel{padding-block:4px 7px;min-height:140px}
+ #orbital-dice .pane .panel{padding-block:4px 7px}
  #orbital-dice .pane .items{gap:6px}
  #orbital-dice .pane .items .entry{padding-block:6px;gap:7px}
  #orbital-dice .pane .viewBar{margin-top:2px}
@@ -174,7 +172,7 @@
 #orbital-dice[data-tone="light"] .pane{color:var(--paper);background:var(--td-card-bg)}
 #orbital-dice .pane .manage{font-size:12px;color:var(--pale2)}
 @media(max-width:780px){
- #orbital-dice .ops .replay,#orbital-dice .wordmark span{display:none}
+ #orbital-dice .ops .replay{display:none}
  #orbital-dice .ops{gap:4px}
 }
 @media(max-width:560px){

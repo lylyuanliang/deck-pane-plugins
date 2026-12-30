@@ -5,11 +5,9 @@
 #orbital-dice button,#orbital-dice input,#orbital-dice select{font:inherit;appearance:none;padding:0;border:0;background:none;color:inherit}
 #orbital-dice button{display:grid;place-items:center;user-select:none}
 #orbital-dice .horizon{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-#orbital-dice header,#orbital-dice .wordmark,#orbital-dice .top,#orbital-dice .top form,#orbital-dice .choose,#orbital-dice .dock,#orbital-dice .strip{display:flex;align-items:center}
+#orbital-dice header,#orbital-dice .top,#orbital-dice .top form,#orbital-dice .choose,#orbital-dice .dock,#orbital-dice .strip{display:flex;align-items:center}
 #orbital-dice header{justify-content:space-between}
-#orbital-dice .wordmark{color:var(--td-amber-ink);font-size:19px;font-weight:600;letter-spacing:3px;gap:11px}
-#orbital-dice .wordmark svg{color:var(--td-amber-gold)}
-#orbital-dice .wordmark span{letter-spacing:1.5px;font-weight:400;font-size:12px;color:var(--td-amber-subtle);padding-left:14px;border-left:1px solid var(--td-card-border)}
+#orbital-dice .desk>header{justify-content:flex-end}
 #orbital-dice .add{min-height:42px;padding:0 16px;white-space:nowrap;font-size:13px;background:linear-gradient(135deg,var(--td-amber-action-light),var(--td-amber-action-shadow));border-radius:14px;box-shadow:0 5px 15px var(--td-amber-action-ambient),inset 0 1px 0 var(--td-amber-action-edge);color:var(--td-on-accent);font-weight:650;transition:filter .2s}
 #orbital-dice .add:hover{filter:brightness(1.09)}
 #orbital-dice .add:disabled{opacity:.8}
@@ -41,7 +39,6 @@
 #orbital-dice .chooseOption:hover,#orbital-dice .chooseOption:focus-visible{background:var(--td-item-bg);outline:none}
 #orbital-dice .chooseOption.current{background:var(--td-amber-atlas-current);color:var(--td-accent);font-weight:600;box-shadow:inset 0 0 0 1px var(--td-card-border)}
 #orbital-dice .chooseOption.current i{color:var(--td-accent)}
-#orbital-dice .gesture{font-size:12px;color:var(--td-amber-subtle);margin-top:8px;text-shadow:0 1px 4px var(--td-amber-text-shadow)}
 #orbital-dice .pane{padding:clamp(13px,2.4cqw,25px);border-radius:var(--td-card-radius);border:1px solid var(--td-card-border);box-shadow:0 16px 36px var(--td-amber-panel-shadow),inset 0 1px var(--td-amber-panel-rim),inset 0 -2px var(--td-amber-panel-inset);min-width:0}
 #orbital-dice .top{gap:12px;min-height:44px;margin-bottom:14px}
 #orbital-dice .count{color:var(--td-accent);font:500 12px/1.6 var(--td-font-mono,Consolas,monospace);letter-spacing:.6px;border:1px solid var(--td-amber-count-border);background:var(--td-amber-count-bg);border-radius:9px;white-space:nowrap;padding:4px 8px}
@@ -83,7 +80,6 @@
 #orbital-dice .feedback{position:absolute;z-index:6;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:10px 15px;color:var(--td-amber-ink);background:var(--td-amber-feedback-bg);border:1px solid var(--td-amber-feedback-border);border-radius:15px;font-size:13px;pointer-events:none}
 @container (max-width:675px){
  #orbital-dice .layout{grid-template-columns:1fr;gap:18px;padding:5px 0 18px}
- #orbital-dice .wordmark span{display:none}
  #orbital-dice .space{width:100%}
  #orbital-dice .pane{width:min(100%,450px);margin:auto;padding:12px 16px}
  #orbital-dice .panel{gap:4px}
@@ -92,7 +88,6 @@
  #orbital-dice .app:first-child .tag{left:0}
  #orbital-dice .app:last-child .tag{right:0}
  #orbital-dice .add{min-height:44px}
- #orbital-dice .gesture{margin-top:4px}
 }
 @media(prefers-reduced-motion:reduce){#orbital-dice *{transition:none!important;animation:none!important}#orbital-dice .magnet{transform:none}}
 #orbital-dice .ops{display:flex;gap:10px;align-items:center}
@@ -127,10 +122,12 @@
 #orbital-dice .sep{height:calc(var(--sz)*.62);width:1px;margin:0 7px;background:linear-gradient(transparent,var(--td-amber-divider),transparent)}
 #orbital-dice .layout.off{visibility:hidden;pointer-events:none}
 #orbital-dice .summon[aria-expanded=false] svg{box-shadow:0 0 19px var(--td-amber-badge-idle);border-radius:26%}
-#orbital-dice .comet{position:absolute;top:0;left:0;border-radius:100%;background:var(--td-amber-comet);pointer-events:none;z-index:4;width:5px;height:5px;box-shadow:0 0 5px 2px var(--td-amber-comet-core),0 0 18px 6px var(--td-amber-comet-glow)}
+#orbital-dice .lightLink{position:absolute;pointer-events:none;z-index:4;fill:none;stroke:var(--td-amber-flight);stroke-linecap:round}
+#orbital-dice .lightLink path{opacity:0}
+#orbital-dice .lightLink path:nth-child(3){stroke:var(--td-amber-focus)}
+#orbital-dice .lightLink path:last-child{stroke:var(--scene-second,var(--td-amber-trail))}
 #orbital-dice .dock .summon svg{display:block}
 @container(max-width:675px){
- #orbital-dice .wordmark{font-size:15px;gap:5px}
  #orbital-dice .replay,#orbital-dice .add{padding:0 8px;font-size:12px;gap:3px}
  #orbital-dice .ops{gap:2px}
  #orbital-dice .choose{margin-top:2px}

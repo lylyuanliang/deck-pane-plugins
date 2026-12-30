@@ -14,7 +14,6 @@ function updateHeader(){
  add.innerHTML=vector(expanded?navigation[modelId].icon:'M3 3h18v4H3zM3 10h18v4H3zM3 17h18v4H3z')+(expanded?'合并'+navigation[modelId].short:'展开全部');
  add.setAttribute('aria-expanded',String(expanded));
  replay.hidden=expanded;
- q('.wordmark span').textContent=expanded?'全部工作区　/　'+spaces.length+' 区 · '+spaces.flatMap((s,i)=>contents(i)).length+' 项'+(hostCards.length?' · '+hostCards.length+' 卡':''):navigation[modelId].name;
 }
 function sizeItems(box,i){
  const {size,mode}=spaces[i].view;

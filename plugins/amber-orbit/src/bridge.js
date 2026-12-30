@@ -36,6 +36,11 @@ window.addEventListener('message', event => {
     return;
   }
   if (msg.type === 'td-host-event' && msg.pluginId === pluginId &&
+      msg.event === 'workspace.slotHeight' && started) {
+    applySlotHeight(msg.payload);
+    return;
+  }
+  if (msg.type === 'td-host-event' && msg.pluginId === pluginId &&
       msg.event === 'workspace.wheel' && started) {
     if (expanded && !expandedHostCardId && !moving) {
       const mode = msg.payload?.deltaMode;
@@ -85,6 +90,11 @@ window.addEventListener('message', event => {
   if (msg.type === 'td-host-event' && msg.pluginId === pluginId &&
       msg.event === 'workspace.openSearch' && started) {
     if (typeof openWorkspaceSearch === 'function') openWorkspaceSearch();
+    return;
+  }
+  if (msg.type === 'td-host-event' && msg.pluginId === pluginId &&
+      msg.event === 'workspace.searchChanged' && started) {
+    if (isWorkspaceSearchOpen()) requestFileSearch({refreshOnly:true});
     return;
   }
   if (msg.type === 'td-rpc-response' && msg.pluginId === pluginId) {
@@ -184,6 +194,8 @@ function reportSlots(fastScroll = false) {
         }
       } else if (vp.width >= 40 && vp.height >= 40) {
         const anchors = stack.querySelectorAll('.cardSlotBody[data-slot-card-id]');
+        const fitMaxHeight = Math.max(40, Math.floor(vp.height - 36));
+        if (!fastScroll) sizeCardAnchors(anchors, fitMaxHeight);
         for (const el of anchors) {
           const r = el.getBoundingClientRect();
           if (r.width < 40 || r.height < 40) continue;
@@ -205,6 +217,7 @@ function reportSlots(fastScroll = false) {
             height: h,
             expanded: false,
             frameless: true,
+            ...(!hostCards[cardIdx]?.privacy ? {fitMaxHeight} : {}),
           };
           if (ordinal) slot.ordinal = ordinal;
           if (clipTop > 0) slot.clipTop = clipTop;
@@ -215,25 +228,23 @@ function reportSlots(fastScroll = false) {
     } else if (activeHostCardId) {
       const targetBox = pane.getBoundingClientRect();
       const layoutBox = q('.layout').getBoundingClientRect();
-      const maxH = Math.max(240, Math.floor((layoutBox.height || window.innerHeight) - 24));
+      const maxH = Math.max(40, Math.floor((layoutBox.height || window.innerHeight) - 24));
       const cardIdx = hostCards.findIndex(c => c.id === activeHostCardId);
       const cardMeta = cardIdx >= 0 ? hostCards[cardIdx] : undefined;
       const ordinal = cardIdx >= 0 ? String(spaces.length + cardIdx + 1).padStart(2, '0') : undefined;
-      const preferredH = Number.isFinite(cardMeta?.preferredHeight) && cardMeta.preferredHeight >= 160
-        ? cardMeta.preferredHeight
-        : 360;
+      const width = Math.round(targetBox.width);
       const h = foldedCardMaximized
-        ? Math.min(maxH, Math.max(540, Math.floor(window.innerHeight * 0.78)))
-        : Math.max(240, Math.min(maxH, Math.round(preferredH)));
+        ? maxH : slotHeight(cardMeta, width, maxH, false);
       const y = Math.round(layoutBox.top + Math.max(0, (layoutBox.height - h) / 2));
       if (targetBox.width >= 40 && h >= 40) {
         const slot = {
           cardId: activeHostCardId,
           x: Math.round(targetBox.left),
           y,
-          width: Math.round(targetBox.width),
+          width,
           height: h,
           expanded: foldedCardMaximized,
+          ...(!foldedCardMaximized && !cardMeta?.privacy ? {fitMaxHeight:maxH} : {}),
         };
         if (ordinal) slot.ordinal = ordinal;
         slots = [slot];
@@ -262,8 +273,9 @@ function reportSlots(fastScroll = false) {
     if (openDockEditorEl && !openDockEditorEl.hidden) pushOccluder(openDockEditorEl);
     if (typeof editor !== 'undefined' && editor && !editor.hidden && !expanded && !pane.classList.contains('cardActive')) pushOccluder(editor);
   }
+  rememberSlotRequests(slots);
   const structureSig = JSON.stringify({
-    slots: slots.map(s => [s.cardId, s.width, s.height, s.expanded, !!s.frameless, s.ordinal || '']),
+    slots: slots.map(s => [s.cardId, s.width, s.height, s.fitMaxHeight, s.expanded, !!s.frameless, s.ordinal || '']),
     occluders,
   });
   const positions = slots.map(s => ({
@@ -386,6 +398,7 @@ function handleWorkspaceContextMenuResult(payload) {
           if (idOf(entry) === targetKey) {
             entry.path = newPath;
             entry.name = newName;
+            delete entry.organizeStamp;
             affected.add(si);
           }
         }

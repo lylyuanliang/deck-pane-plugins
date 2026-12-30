@@ -2,10 +2,10 @@ const settingsDialog=node('dialog','settings');
 settingsDialog.setAttribute('aria-labelledby','settingsTitle');
 settingsDialog.innerHTML=
  '<div class="prefTitle"><strong id="settingsTitle">个性化</strong><button class="dismiss" aria-label="关闭">×</button></div>'+
- '<div class="prefBody"><div class="modelTitle"><strong>左侧模型</strong><button class="pairScene"></button></div><div class="modelChoices"></div><strong>场景主题</strong><div class="sceneChoices"></div><strong>经典配色</strong><div class="swatches"></div>'+
+ '<div class="prefBody"><div class="modelTitle"><strong>左侧模型</strong><button class="pairScene"></button></div><div class="modelChoices"></div><div class="backgroundTitle"><strong>场景主题</strong><label>使用 Windows 桌面背景<input type="checkbox" class="nativeBackgroundToggle"></label></div><p class="backgroundHint" hidden>保留主题配色，透出桌面壁纸和系统图标。收起工作区可操作桌面。</p><div class="sceneChoices"></div><strong>经典配色</strong><div class="swatches"></div>'+
  '<label class="prefToggle"><span>实时整理桌面新图标</span><input class="autoSort" type="checkbox"></label>'+
  '<p class="routingHint" role="status"></p>'+
- '<div class="smartRow"><button type="button" class="smartOrganizeBtn">一键智能整理现有桌面</button></div>'+
+ '<div class="smartRow"><button type="button" class="smartOrganizeBtn">一键整理</button><button type="button" class="undoOrganizeBtn">撤销上次整理</button></div><p class="organizeHint" role="status"></p>'+
  '<fieldset class="routing"><label class="prefTarget">未匹配时放入</label>'+
  '<div class="rules"></div><button class="appendRule">＋ 添加规则</button></fieldset>'+
  '<label class="prefToggle"><span>骰面显示缩略图</span><input class="showThumbsToggle" type="checkbox"></label>'+
@@ -120,9 +120,19 @@ for(const [id,[name,,shade,,mid,light]] of Object.entries(palettes)){
  b.prepend(sample);
  prefsQuery('.swatches').append(b);
 }
+const nativeToggle=prefsQuery('.nativeBackgroundToggle');
+function previewDesktopBackground(enabled){
+ host.classList.toggle('nativeBackground',!!enabled);
+ nativeToggle.checked=!!enabled;
+ prefsQuery('.backgroundHint').hidden=!enabled;
+ if(settingsDialog.open)scheduleReportSlots();
+}
+nativeToggle.onchange=()=>previewDesktopBackground(nativeToggle.checked);
 function openPreferences(){
  if(moving||drag||isEntryDragging()||settingsDialog.open)return;
  settingsRevision++;
+ previewDesktopBackground(preferences.nativeBackground);
+ refreshOrganizeButtons();
  autoSort.checked=preferences.enabled;
  prefsQuery('.showThumbsToggle').checked=!showPips;
  prefsQuery('.economyToggle').checked=preferences.economy;
@@ -140,14 +150,27 @@ function openPreferences(){
 }
 autoSort.onchange=updateRules;
 const smartOrganizeBtn=prefsQuery('.smartOrganizeBtn');
-if(smartOrganizeBtn)smartOrganizeBtn.onclick=async()=>{
- if(readOnly)return;
- smartOrganizeBtn.disabled=true;
- try{
-  if(!baselineReady && parent!==window)await loadDesktop(true);
-  const count=smartClassifyDesktop(desktop);
-  prefsQuery('.saveHint').textContent=count?'已智能归类 '+count+' 个桌面入口':'当前桌面入口均已在工作区中';
- }finally{smartOrganizeBtn.disabled=false;}
+const undoOrganizeBtn=prefsQuery('.undoOrganizeBtn');
+function refreshOrganizeButtons(hint){
+ smartOrganizeBtn.disabled=readOnly;
+ undoOrganizeBtn.disabled=readOnly||!canUndoOrganize();
+ prefsQuery('.organizeHint').textContent=hint||'立即补充尚未归类的桌面入口。撤销仅移除上次整理新增且未移动的入口，磁盘文件不变。';
+}
+smartOrganizeBtn.onclick=async()=>{
+ if(readOnly||smartOrganizeBtn.disabled)return;
+ const revision=settingsRevision;
+ smartOrganizeBtn.disabled=undoOrganizeBtn.disabled=true;
+ prefsQuery('.organizeHint').textContent='正在读取桌面…';
+ if(!baselineReady && parent!==window)await loadDesktop(true);
+ if(!settingsDialog.open||revision!==settingsRevision)return;
+ if(!baselineReady&&parent!==window)return refreshOrganizeButtons('读取失败，原有入口已保留。');
+ const count=smartClassifyDesktop(desktop,true);
+ refreshOrganizeButtons(count?'已整理 '+count+' 个入口，可直接撤销。':'没有需要补充的桌面入口。');
+};
+undoOrganizeBtn.onclick=()=>{
+ if(readOnly||undoOrganizeBtn.disabled)return;
+ const count=undoOrganize();
+ refreshOrganizeButtons(count?'已撤销整理，移除 '+count+' 个新增引用。':'没有可撤销的入口。');
 };
 prefsQuery('.appendRule').onclick=()=>{
  const row=addRule({kind:'app',keyword:'',target:Number(prefsQuery('.prefTarget select').value)});
@@ -156,6 +179,7 @@ prefsQuery('.appendRule').onclick=()=>{
 };
 settingsDialog.onclose=()=>{
  if(settingsDialog.open)return;
+ previewDesktopBackground(preferences.nativeBackground);
  if(host.dataset.palette!==preferences.palette)applyPalette(preferences.palette);
  if(modelId!==preferences.model)applyModel(preferences.model);
  reportSlots();
@@ -178,9 +202,10 @@ savePrefs.onclick=async()=>{
  const rules=[...rulesBox.children].map(row=>({
   kind:row.children[0].value,keyword:row.children[1].value,target:Number(row.children[3].value)
  }));
+ const paletteChanged=preferences.palette!==draftPalette;
  preferences=normalizePreferences({
   enabled:autoSort.checked,target:Number(prefsQuery('.prefTarget select').value),
-  rules,model:modelId,palette:draftPalette,economy:prefsQuery('.economyToggle').checked
+  rules,nativeBackground:nativeToggle.checked,model:modelId,palette:draftPalette,economy:prefsQuery('.economyToggle').checked
  },spaces.length);
  const nextShowPips=!prefsQuery('.showThumbsToggle').checked;
  showPips=nextShowPips;
@@ -190,7 +215,7 @@ savePrefs.onclick=async()=>{
  updateHeader();
  if(expanded)for(let i=0;i<Math.min(mesh.faces.length,stack.children.length);i++)renderGem(i);
  else if(opened&&!busy&&!suspended)schedule();
- if(parent!==window && Object.hasOwn(sceneThemeIds,draftPalette)){
+ if(paletteChanged && parent!==window && Object.hasOwn(sceneThemeIds,draftPalette)){
   void rpc('theme.select',{themeId:sceneThemeIds[draftPalette]}).catch(()=>{});
  }
  void persist();

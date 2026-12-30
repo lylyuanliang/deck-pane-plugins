@@ -1,13 +1,15 @@
 /* 只让当前场景参与合成，收起后透明区域继续交给桌面。 */
 #orbital-dice .landscape,#orbital-dice.scenic .horizon{display:none}
 #orbital-dice.scenic:not(.folded) .landscape{display:block;position:absolute;inset:0;z-index:-1;background-position:center;background-size:cover;background-repeat:no-repeat;pointer-events:none}
+/* 由透明的桌面层显示实时壁纸，无需读取、缓存或上传用户图片。 */
+#orbital-dice.nativeBackground .desk{background:transparent}
+#orbital-dice.nativeBackground .horizon,#orbital-dice.nativeBackground:not(.folded) .desk .landscape{display:none}
+#orbital-dice.nativeBackground:not(.scenic) .ops{background:var(--td-amber-switcher);border:1px solid var(--rim);border-radius:14px}
 #orbital-dice.scenic .desk>header{gap:8px}
-#orbital-dice.scenic :is(.wordmark,.ops,.gesture){background:var(--td-amber-switcher);border:1px solid var(--rim);border-radius:30px;box-shadow:0 4px 18px var(--td-amber-switcher-shadow)}
-#orbital-dice.scenic .wordmark{padding:10px 18px}
+#orbital-dice.scenic .ops{background:var(--td-amber-switcher);border:1px solid var(--rim);border-radius:30px;box-shadow:0 4px 18px var(--td-amber-switcher-shadow)}
 #orbital-dice.scenic .ops{padding:4px;gap:2px}
 #orbital-dice.scenic .ops button:hover{background-color:var(--wash);color:var(--paper)}
 #orbital-dice.scenic .ops .add:hover{color:var(--td-on-accent)}
-#orbital-dice.scenic .gesture{padding:4px 13px;text-shadow:none;color:var(--pale2)}
 #orbital-dice.scenic .dial>circle,#orbital-dice.scenic .ticks{display:none}
 #orbital-dice.scenic .aura{background:radial-gradient(closest-side,var(--scene-shine),transparent)}
 #orbital-dice.scenic .settings::backdrop{background:var(--td-amber-panel-shadow)}
@@ -32,8 +34,8 @@
 #orbital-dice .settings .sceneChoices button[aria-pressed=true]{border-color:var(--pale);box-shadow:0 0 0 1px var(--pale)}
 
 /* 赛博夜航：舱体切角、双轨仪表与限时脉冲。 */
-#orbital-dice[data-palette=neon] :is(.wordmark,.ops,.choose,.chooseBtn,.chooseMenu,.chooseOption,.dock,.index,.pane,.sheet,.settings,.modes,.modes button,.items .entry,.gesture,.count,.tally){border-radius:5px}
-#orbital-dice[data-palette=neon] :is(.add,.wordmark,.pane,.sheet){clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+#orbital-dice[data-palette=neon] :is(.ops,.choose,.chooseBtn,.chooseMenu,.chooseOption,.dock,.index,.pane,.sheet,.settings,.modes,.modes button,.items .entry,.count,.tally){border-radius:5px}
+#orbital-dice[data-palette=neon] :is(.add,.pane,.sheet){clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
 #orbital-dice[data-palette=neon] .add{border-radius:0;letter-spacing:1px}
 #orbital-dice[data-palette=neon] .pane{border-color:var(--pale);box-shadow:inset 0 0 38px var(--wash)}
 #orbital-dice[data-palette=neon] :is(.pane,.sheet):before{content:"";position:absolute;inset:0 7% auto auto;height:4px;width:16%;transform:skewX(-35deg);background:repeating-linear-gradient(90deg,var(--scene-second) 0 6px,transparent 6px 10px);pointer-events:none}
@@ -58,8 +60,8 @@
 #orbital-dice[data-palette=candy] .floor{display:none}
 
 /* 晴川山居：纸面、黄铜细边与叶片。 */
-#orbital-dice[data-palette=alpine] :is(.wordmark,.plateName,.top strong){font-family:"STZhongsong","SimSun",serif;font-weight:700;letter-spacing:2px}
-#orbital-dice[data-palette=alpine] :is(.pane,.sheet,.index,.wordmark,.ops,.add,.dock){border-radius:18px 4px}
+#orbital-dice[data-palette=alpine] :is(.plateName,.top strong){font-family:"STZhongsong","SimSun",serif;font-weight:700;letter-spacing:2px}
+#orbital-dice[data-palette=alpine] :is(.pane,.sheet,.index,.ops,.add,.dock){border-radius:18px 4px}
 #orbital-dice[data-palette=alpine] :is(.pane,.sheet){border-top:3px solid var(--scene-second)}
 #orbital-dice[data-palette=alpine] .count{border-radius:14px 2px}
 #orbital-dice[data-palette=alpine] .top strong{display:flex;align-items:center;gap:11px}
@@ -68,9 +70,7 @@
 #orbital-dice[data-palette=alpine] .sparks i:nth-child(odd){background:var(--td-amber-badge-top)}
 #orbital-dice[data-palette=alpine] .floor{border:2px solid var(--td-amber-dial);background:none}
 @media(max-width:900px){
- #orbital-dice.scenic .wordmark span{display:none}
  #orbital-dice.scenic .ops .replay{display:none}
- #orbital-dice.scenic .wordmark{padding:6px 9px}
 }
 @media(max-width:560px){
  #orbital-dice.scenic .ops{padding:2px}
@@ -79,6 +79,5 @@
  #orbital-dice .settings .sceneChoices button{font-size:12px;text-indent:0}
 }
 @media(max-width:370px){
- #orbital-dice.scenic .wordmark svg{display:none}
  #orbital-dice .sceneChoices .swatch:after{margin-right:0}
 }

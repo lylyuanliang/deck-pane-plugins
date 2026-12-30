@@ -117,9 +117,18 @@ function loadPreviews(data) {
 }
 const previewOf = t => t.cardId ? undefined : previews.get(idOf(t));
 
+// 人工拖放或从编辑器再次添加的入口属于独立选择，不随上一批整理一起撤销。
+function manualEntry(item) {
+  if (!Object.hasOwn(item, 'organizeStamp')) return item;
+  const copy = {...item};
+  delete copy.organizeStamp;
+  return copy;
+}
+
 function snapshot(index) {
   const ref = item => item.cardId ? {cardId:item.cardId, itemId:item.itemId}
-    : {name:item.name, path:item.path, folder:item.folder, ...(item.automatic ? {automatic:true} : {})};
+    : {name:item.name, path:item.path, folder:item.folder, ...(item.automatic ? {automatic:true} : {}),
+      ...(Number.isInteger(item.organizeStamp) ? {organizeStamp:item.organizeStamp} : {})};
   const data = spaces.map(space => ({
     name: space.name, view: faceView(space),
     rows: space.rows.map(row => ({
@@ -127,7 +136,7 @@ function snapshot(index) {
       sourceId: row.sourceId, excluded: row.excluded, items: row.items.map(ref)
     }))
   }));
-  return { version:3, spaces:data, active:index, showPips, preferences, manualPins, pins:pins.map(ref) };
+  return { version:3, spaces:data, active:index, showPips, preferences, manualPins, pins:pins.map(item => ref(manualEntry(item))) };
 }
 
 // 通用容器卡由宿主「卡片」独立承载，不再混入桌面整理分区（避免重复与下拉框嵌套）。
@@ -142,7 +151,7 @@ function reconcile(containers) {
 function toggleItem(items, item, row) {
   const index = items.findIndex(x => idOf(x) === idOf(item));
   if (index >= 0) items.splice(index, 1);
-  else items.push(item);
+  else items.push(manualEntry(item));
   if (item.cardId && row?.sourceId === item.cardId) {
     const excluded = new Set(row.excluded);
     if (index >= 0) excluded.add(item.itemId);
