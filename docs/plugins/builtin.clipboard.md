@@ -5,11 +5,11 @@
 | 项 | 值 |
 | :--- | :--- |
 | 插件 id | `builtin.clipboard` |
-| 版本 | 1.0.1 |
-| npm 包 | [`@deckpane/plugin-clipboard`](https://www.npmjs.com/package/@deckpane/plugin-clipboard/v/1.0.1) |
+| 版本 | 2.0.3 |
+| npm 包 | [`@deckpane/plugin-clipboard`](https://www.npmjs.com/package/@deckpane/plugin-clipboard/v/2.0.3) |
 | 作者 | Deck Pane |
 | 标签 | tools、usage |
-| 权限 | `clipboard.read`、`clipboard.write`、`fs.read` |
+| 权限 | `clipboard.read`、`clipboard.write`、`url.open` |
 | 能力 | 卡片 ×1 |
 
 ## 三种安装方式
@@ -23,7 +23,7 @@ Deck Pane → 设置 → 插件管理 → 发现 → 搜索本插件名 → 点�
 ### 2. npm 安装
 
 ```powershell
-npm install @deckpane/plugin-clipboard@1.0.1
+npm install @deckpane/plugin-clipboard@2.0.3
 ```
 
 拉下来的是包内容（`manifest.json` / `dist/` / `icon.png`），把它整个放到用户插件目录即可：
@@ -34,7 +34,7 @@ npm install @deckpane/plugin-clipboard@1.0.1
 
 ### 3. 手动安装（下载 tgz）
 
-- 下载：[deckpane-plugin-clipboard-1.0.1.tgz](https://github.com/lylyuanliang/deck-pane-plugins/releases/latest/download/deckpane-plugin-clipboard-1.0.1.tgz)
+- 下载：[deckpane-plugin-clipboard-2.0.3.tgz](https://github.com/lylyuanliang/deck-pane-plugins/releases/latest/download/deckpane-plugin-clipboard-2.0.3.tgz)
 - 校验：见 [Release 页面](https://github.com/lylyuanliang/deck-pane-plugins/releases/latest) 的 `SHA256SUMS.txt`
 
 1. 解压 tgz，得到 `manifest.json` 所在目录
@@ -58,7 +58,12 @@ npm install @deckpane/plugin-clipboard@1.0.1
 
 # 剪贴板历史
 
-文本与图片历史管理、关键字搜索、星标置顶与自动配额清理。
+文本、链接与图片剪贴板历史管理，完全基于 Deck Pane 插件沙箱机制运行：
+
+- **实时捕获与分类筛选**：支持全部、文本、图片、链接分类与关键字防抖检索，自动跳过保险箱敏感凭据。
+- **图片缩略图与全屏预览**：支持缩略图直览、点击唤起宿主全屏灯箱查看大图，以及一键回写图片或文本到系统剪贴板。
+- **高效整理与批量清理**：支持星标置顶豁免淘汰、Shift 范围多选批量删除、清空未星标/全部二次确认，以及宿主主题化右键快捷菜单。
+- **可配置配额**：可在卡片设置中自定义文本与图片历史保留上限。
 
 ---
 

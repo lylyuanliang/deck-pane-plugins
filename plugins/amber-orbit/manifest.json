@@ -3,7 +3,7 @@
   "id": "custom.amber-orbit",
   "name": "琥珀 · 多面工作区",
   "author": "Yule-Yonder",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minAppVersion": "2.6.1",
   "permissions": [
     "fs.read",

@@ -5,11 +5,11 @@
 | 项 | 值 |
 | :--- | :--- |
 | 插件 id | `custom.pixel-buddy` |
-| 版本 | 1.0.1 |
-| npm 包 | [`@deckpane/pixel-buddy`](https://www.npmjs.com/package/@deckpane/pixel-buddy/v/1.0.1) |
+| 版本 | 1.1.2 |
+| npm 包 | [`@deckpane/pixel-buddy`](https://www.npmjs.com/package/@deckpane/pixel-buddy/v/1.1.2) |
 | 作者 | Deck Pane |
 | 标签 | fun、usage |
-| 权限 | `system.stats` |
+| 权限 | `system.stats`、`bus.publish` |
 | 能力 | 卡片 ×1 |
 
 ## 三种安装方式
@@ -23,7 +23,7 @@ Deck Pane → 设置 → 插件管理 → 发现 → 搜索本插件名 → 点�
 ### 2. npm 安装
 
 ```powershell
-npm install @deckpane/pixel-buddy@1.0.1
+npm install @deckpane/pixel-buddy@1.1.2
 ```
 
 拉下来的是包内容（`manifest.json` / `dist/` / `icon.png`），把它整个放到用户插件目录即可：
@@ -34,7 +34,7 @@ npm install @deckpane/pixel-buddy@1.0.1
 
 ### 3. 手动安装（下载 tgz）
 
-- 下载：[deckpane-pixel-buddy-1.0.1.tgz](https://github.com/lylyuanliang/deck-pane-plugins/releases/latest/download/deckpane-pixel-buddy-1.0.1.tgz)
+- 下载：[deckpane-pixel-buddy-1.1.2.tgz](https://github.com/lylyuanliang/deck-pane-plugins/releases/latest/download/deckpane-pixel-buddy-1.1.2.tgz)
 - 校验：见 [Release 页面](https://github.com/lylyuanliang/deck-pane-plugins/releases/latest) 的 `SHA256SUMS.txt`
 
 1. 解压 tgz，得到 `manifest.json` 所在目录

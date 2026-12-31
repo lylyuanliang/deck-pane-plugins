@@ -15,13 +15,15 @@ Deck Pane → 设置 → 插件管理 → 发现 → 搜索 → 安装。
 ## npm
 
 ```powershell
-npm install @deckpane/demo-card@0.1.1
-npm install @deckpane/orb-radial@1.0.0
-npm install @deckpane/pixel-buddy@1.0.1
-npm install @deckpane/plugin-clipboard@1.0.1
-npm install @deckpane/plugin-commands@1.0.1
-npm install @deckpane/plugin-monitor-pomodoro@1.0.1
-npm install @deckpane/themes-atelier@1.0.1
+npm install @deckpane/amber-orbit@1.2.1
+npm install @deckpane/clipboard-toolkit@1.0.1
+npm install @deckpane/demo-card@0.2.2
+npm install @deckpane/orb-radial@1.0.1
+npm install @deckpane/pixel-buddy@1.1.2
+npm install @deckpane/plugin-clipboard@2.0.3
+npm install @deckpane/plugin-commands@1.1.1
+npm install @deckpane/plugin-monitor-pomodoro@1.1.1
+npm install @deckpane/themes-atelier@1.0.2
 ```
 
 装完把包目录放进 `<应用安装目录>\plugins\<插件id>\`（与市场安装同一位置；1.0.0 及以前在 `%APPDATA%\deck-pane\plugins`，升级后首次启动会自动迁移）。
@@ -51,6 +53,8 @@ Get-FileHash .\deckpane-plugin-commands-1.0.1.tgz -Algorithm SHA256
 
 | 插件 | 说明 |
 | :--- | :--- |
+| [琥珀 · 多面工作区](plugins/custom.amber-orbit.md) | 将桌面升级为可旋转的立体多面工作区：内置 8 种导航模型、4 套昼夜场景主题、系统图标与桌面整理、常用软件 Dock 及本机搜索。 |
+| [剪贴板工具箱 · 开发者瑞士军刀](plugins/custom.clipboard-toolkit.md) | 智能识别剪贴板内容，提供 JSON、JWT/编解码、时间戳、命名转换、文本清理与哈希/UUID 生成。 |
 | [演示卡片](plugins/custom.demo_card.md) | 最小可用示例：演示 sandbox 卡片、主题令牌与 storage 持久化。 |
 | [环形菜单悬浮球](plugins/deckpane.orb-radial.md) | 五个动作散开成环、右侧堆叠工作区页卡的悬浮球皮肤，跟随明暗主题与卡片透明度。 |
 | [像素小搭子 · 硬件桌宠](plugins/custom.pixel-buddy.md) | 随 CPU 与内存负载实时变换心情的像素桌宠，支持摸头互动、喝水打卡与成长升级。 |

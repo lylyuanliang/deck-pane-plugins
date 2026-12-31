@@ -5,11 +5,11 @@
 | 项 | 值 |
 | :--- | :--- |
 | 插件 id | `custom.demo_card` |
-| 版本 | 0.1.1 |
-| npm 包 | [`@deckpane/demo-card`](https://www.npmjs.com/package/@deckpane/demo-card/v/0.1.1) |
+| 版本 | 0.2.2 |
+| npm 包 | [`@deckpane/demo-card`](https://www.npmjs.com/package/@deckpane/demo-card/v/0.2.2) |
 | 作者 | Deck Pane |
 | 标签 | dev、ui |
-| 权限 | 无 |
+| 权限 | `bus.publish`、`bus.subscribe` |
 | 能力 | 卡片 ×1 |
 
 ## 三种安装方式
@@ -23,7 +23,7 @@ Deck Pane → 设置 → 插件管理 → 发现 → 搜索本插件名 → 点�
 ### 2. npm 安装
 
 ```powershell
-npm install @deckpane/demo-card@0.1.1
+npm install @deckpane/demo-card@0.2.2
 ```
 
 拉下来的是包内容（`manifest.json` / `dist/` / `icon.png`），把它整个放到用户插件目录即可：
@@ -34,7 +34,7 @@ npm install @deckpane/demo-card@0.1.1
 
 ### 3. 手动安装（下载 tgz）
 
-- 下载：[deckpane-demo-card-0.1.1.tgz](https://github.com/lylyuanliang/deck-pane-plugins/releases/latest/download/deckpane-demo-card-0.1.1.tgz)
+- 下载：[deckpane-demo-card-0.2.2.tgz](https://github.com/lylyuanliang/deck-pane-plugins/releases/latest/download/deckpane-demo-card-0.2.2.tgz)
 - 校验：见 [Release 页面](https://github.com/lylyuanliang/deck-pane-plugins/releases/latest) 的 `SHA256SUMS.txt`
 
 1. 解压 tgz，得到 `manifest.json` 所在目录
@@ -55,29 +55,24 @@ _这个插件没有可配置项。_
 
 # 演示卡片 / Demo Card
 
-一句话说清这个插件解决什么问题。
+Deck Pane 沙箱插件开发者的最小可用样板：完整演示沙箱卡片渲染、主题令牌自适应以及卡片消息总线（`busContract`）接入方式。
 
 ## 它做什么
 
-- 功能一
-- 功能二
+- **沙箱与主题令牌演示**：展示插件如何在跨源 `iframe` 中通过 `window.tdHostBridge.ready()` 读取运行模式与配置，并跟随宿主 `--td-*` 主题变量自动换肤。
+- **消息总线（`busContract`）样板**：内置 `demo.ping`（查询当前模式与文案）、`demo.set_note`（外部指令更新卡片文案）以及 `demo.note_changed`（文案变更事件广播）三个标准接口。
+- **交互事件回传**：点击卡片内的「点一下」按钮即可触发一次 `bus.publish` 事件广播，方便在 AI 助手或总线调试面板中直接联调。
 
 ## 权限说明
 
-当前声明权限：无。
-如果后续需要权限，请在 `manifest.json` 的 `permissions` 里声明，并在这里说明用途（权限变化会让已装用户收到重新确认）。
+- `bus.subscribe`：接收宿主转发至本卡片的 `bus:call` 查询与指令（如 `demo.ping`、`demo.set_note`）。
+- `bus.publish`：向卡片消息总线广播 `demo.note_changed` 事件。
 
-## 安装
+本插件**不联网、不读取本地文件、不访问剪贴板或保险箱**。
 
-在 Deck Pane 里打开「插件 → 发现」，搜索「演示卡片」并安装；也可以直接安装 npm 包：
+## 安装与卸载
 
-```powershell
-npm view @deckpane/demo-card
-```
-
-## 卸载
-
-在「设置 → 插件管理」里卸载。卸载会删除插件目录，卡片实例会显示为不可用，不会静默删除你的布局。
+在「设置 → 插件 → 发现」中搜索「演示卡片」安装；卸载在「设置 → 插件管理」中进行，不会影响其他卡片与布局。
 
 ---
 
