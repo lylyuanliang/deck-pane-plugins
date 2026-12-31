@@ -14,5 +14,6 @@
   "keywords": ["clipboard", "json", "jwt", "base64", "timestamp", "hash"],
   "license": "MIT",
   "approvedFrom": "1.0.0",
-  "updatePolicy": "auto-patch"
+  "updatePolicy": "auto-patch",
+  "screenshots": ["screenshots/card.png"]
 }
