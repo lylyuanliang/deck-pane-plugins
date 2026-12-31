@@ -2,7 +2,7 @@ const settingsDialog=node('dialog','settings');
 settingsDialog.setAttribute('aria-labelledby','settingsTitle');
 settingsDialog.innerHTML=
  '<div class="prefTitle"><strong id="settingsTitle">个性化</strong><button class="dismiss" aria-label="关闭">×</button></div>'+
- '<div class="prefBody"><div class="modelTitle"><strong>左侧模型</strong><button class="pairScene"></button></div><div class="modelChoices"></div><div class="backgroundTitle"><strong>场景主题</strong><label>使用 Windows 桌面背景<input type="checkbox" class="nativeBackgroundToggle"></label></div><p class="backgroundHint" hidden>保留主题配色，透出桌面壁纸和系统图标。收起工作区可操作桌面。</p><div class="sceneChoices"></div><strong>经典配色</strong><div class="swatches"></div>'+
+ '<div class="prefBody"><div class="modelTitle"><strong>左侧模型</strong><button class="pairScene"></button></div><div class="modelChoices"></div><div class="backgroundTitle"><strong>场景主题</strong><label>使用 Windows 桌面背景<input type="checkbox" class="nativeBackgroundToggle"></label></div><p class="backgroundHint" hidden>保留主题配色，透出桌面壁纸和系统图标，空白区域可直接操作桌面。</p><label class="prefToggle desktopIconsRow"><span>显示桌面图标</span><input class="desktopIconsToggle" type="checkbox"></label><div class="sceneChoices"></div><strong>经典配色</strong><div class="swatches"></div>'+
  '<label class="prefToggle"><span>实时整理桌面新图标</span><input class="autoSort" type="checkbox"></label>'+
  '<p class="routingHint" role="status"></p>'+
  '<div class="smartRow"><button type="button" class="smartOrganizeBtn">一键整理</button><button type="button" class="undoOrganizeBtn">撤销上次整理</button></div><p class="organizeHint" role="status"></p>'+
@@ -19,6 +19,7 @@ function closeSettingsMenu(){
  if(settingsMenu){
   settingsMenu.hidden=true;
   settingsToggle?.setAttribute('aria-expanded','false');
+  hitRegion();
   reportSlots();
  }
 }
@@ -31,6 +32,7 @@ if(settingsToggle){
   const open=!settingsMenu.hidden;
   settingsMenu.hidden=open;
   settingsToggle.setAttribute('aria-expanded',String(!open));
+  hitRegion();
   reportSlots();
   if(!open && menuPrefs)menuPrefs.focus();
  };
@@ -121,10 +123,48 @@ for(const [id,[name,,shade,,mid,light]] of Object.entries(palettes)){
  prefsQuery('.swatches').append(b);
 }
 const nativeToggle=prefsQuery('.nativeBackgroundToggle');
+const desktopIconsToggle=prefsQuery('.desktopIconsToggle');
+function syncDesktopIconsToggle(visible){
+ if(!desktopIconsToggle||typeof visible!=='boolean')return;
+ desktopIconsVisible=visible;
+ desktopIconsToggle.checked=visible;
+}
+function refreshDesktopIconsToggle(){
+ if(!desktopIconsToggle)return;
+ if(parent===window){
+  desktopIconsToggle.disabled=true;
+  return;
+ }
+ desktopIconsToggle.disabled=true;
+ void rpc('desktop.icons',{action:'get'}).then(res=>{
+  if(typeof res?.visible==='boolean')syncDesktopIconsToggle(res.visible);
+ }).catch(()=>{}).finally(()=>{
+  desktopIconsToggle.disabled=false;
+ });
+}
+if(desktopIconsToggle){
+ desktopIconsToggle.onchange=()=>{
+  if(parent===window){
+   desktopIconsToggle.checked=false;
+   return showNote('请在 Deck Pane 中切换桌面图标');
+  }
+  const targetVisible=desktopIconsToggle.checked;
+  desktopIconsToggle.disabled=true;
+  void rpc('desktop.icons',{hidden:!targetVisible}).then(res=>{
+   if(typeof res?.visible==='boolean')syncDesktopIconsToggle(res.visible);
+  }).catch(()=>{
+   desktopIconsToggle.checked=!targetVisible;
+   showNote('切换桌面图标显示状态失败');
+  }).finally(()=>{
+   desktopIconsToggle.disabled=false;
+  });
+ };
+}
 function previewDesktopBackground(enabled){
  host.classList.toggle('nativeBackground',!!enabled);
  nativeToggle.checked=!!enabled;
  prefsQuery('.backgroundHint').hidden=!enabled;
+ hitRegion();
  if(settingsDialog.open)scheduleReportSlots();
 }
 nativeToggle.onchange=()=>previewDesktopBackground(nativeToggle.checked);
@@ -132,6 +172,7 @@ function openPreferences(){
  if(moving||drag||isEntryDragging()||settingsDialog.open)return;
  settingsRevision++;
  previewDesktopBackground(preferences.nativeBackground);
+ refreshDesktopIconsToggle();
  refreshOrganizeButtons();
  autoSort.checked=preferences.enabled;
  prefsQuery('.showThumbsToggle').checked=!showPips;
@@ -146,6 +187,7 @@ function openPreferences(){
  savePrefs.disabled=readOnly;
  settingsDialog.showModal();
  prefsQuery('.prefBody').scrollTop=0;
+ hitRegion();
  reportSlots();
 }
 autoSort.onchange=updateRules;
@@ -182,6 +224,7 @@ settingsDialog.onclose=()=>{
  previewDesktopBackground(preferences.nativeBackground);
  if(host.dataset.palette!==preferences.palette)applyPalette(preferences.palette);
  if(modelId!==preferences.model)applyModel(preferences.model);
+ hitRegion();
  reportSlots();
 };
 prefsQuery('.dismiss').onclick=prefsQuery('.cancelPrefs').onclick=()=>settingsDialog.close();

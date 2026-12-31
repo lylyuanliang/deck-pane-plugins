@@ -244,7 +244,7 @@ function transformAtlas(open,index=activeFaceIndex()){
   if(!moving)return;
   cancelAnimationFrame(raf);finishTrip=null;moving=false;
   host.classList.toggle('atlasOn',open);host.classList.remove('spreading');
-  layout.style.opacity='';cv.style.transform='';flight.hidden=true;flight.width=flight.height=1;
+  layout.style.opacity='';cv.style.transform='';flight.hidden=true;flight.width=flight.height=0;flight.style.width='';
   atlas.hidden=!open;atlas.inert=!open;layout.inert=open;
   for(const e of [...rows,indexCol]){e.style.opacity='';e.style.transform=''}
 
@@ -262,6 +262,7 @@ function transformAtlas(open,index=activeFaceIndex()){
     if(isDie())fx(dial,[{opacity:.25,transform:'rotate(-55deg)'},{opacity:.8,transform:'none'}],420);
    }
   }
+  hitRegion();
   consumeDesktop();
   if(!suspended && !document.hidden)add.focus({preventScroll:true});
  }
@@ -380,6 +381,23 @@ host.onkeydown=e=>{
  }
  handleSceneKeys(e);
 };
+// 当焦点落在 iframe 的 document.body（如点击 3D 骰子画布或面板空白）时 host.onkeydown 不会触发，
+// 在 window 层统一兜底 Escape 退出宿主置顶/覆盖态，避免 Esc 失效（绝不触发收起骰子）。
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.defaultPrevented||moving)return;
+ if(settingsDialog.open||confirmDialog.open)return;
+ if(typeof isWorkspaceSearchOpen==='function'&&isWorkspaceSearchOpen())return;
+ if(typeof isDockEditorOpen==='function'&&isDockEditorOpen())return;
+ if(typeof settingsMenu!=='undefined'&&settingsMenu&&!settingsMenu.hidden)return;
+ if(typeof addMenu!=='undefined'&&addMenu&&!addMenu.hidden)return;
+ if(typeof chooseMenu!=='undefined'&&chooseMenu&&!chooseMenu.hidden)return;
+ if(!editor.hidden||!form.hidden||expanded)return;
+ if(e.target?.closest?.('input, select, textarea, [contenteditable="true"]'))return;
+ if(parent!==window){
+  e.preventDefault();
+  void rpc('workspace.action',{action:'exitOverlay'}).catch(()=>{});
+ }
+});
 window.addEventListener('resize',()=>{finishTrip?.();scheduleReportSlots()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)finishTrip?.()});
 reducedMotion.addEventListener('change',()=>finishTrip?.());

@@ -26,12 +26,16 @@ function setSuspended(value) {
   }
   hover(null);
   pauseScene();
+  invalidatePanelCache();
   if (!opened) q('.layout').classList.add('off');
 }
 
 function applyContext(msg) {
   const {workspace,themeTokens} = msg;
   singleClickOpen = workspace.singleClickOpen === true;
+  if (workspace.overlayMode === 'none' || workspace.overlayMode === 'manual' || workspace.overlayMode === 'cardPeek') {
+    hostOverlayMode = workspace.overlayMode;
+  }
   const signatureTokens=JSON.stringify(themeTokens || {});
   if(themeSignature!==signatureTokens){
     themeSignature=signatureTokens;
@@ -134,6 +138,7 @@ function start() {
   const observer = new ResizeObserver(hitRegion);
   observer.observe(host);
   observer.observe(dock);
+  window.addEventListener('resize', hitRegion);
 }
 
 // 单独打开入口文件可离线试用动效。示例仅在顶层页面生成，不会进入宿主存储或启动接口。

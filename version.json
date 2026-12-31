@@ -1,12 +1,12 @@
 {
   "name": "Deck Pane Plugins",
-  "version": "1.0.1",
-  "tag": "v1.0.1",
+  "version": "1.5.0",
+  "tag": "v1.5.0",
   "notes": [
-    "每个插件补真实卡片截图与配套图标（截图由沙箱 iframe 真实渲染后截取）",
-    "tag 推送自动产出可手动安装的 tgz 包与 SHA256SUMS，数量与 entries / npm 版本一一对应",
-    "新增插件明细文档 docs/plugins/*.md 与安装总览 docs/install.md，覆盖市场 / npm / 手动三种方式",
-    "索引 format 1 不变；条目被跳过会输出为 GitHub 注释"
+    "amber-orbit 升版至 1.2.0（minAppVersion: 2.6.1）：支持「此电脑 / 回收站」等白名单系统图标展示、启动与原生右键菜单",
+    "个性化弹窗「使用 Windows 桌面背景」下方新增「显示桌面图标」开关，经 desktop.icons 权限与宿主托盘双向实时同步",
+    "重写命中区上报：透明背景与收起态实现空白区系统级穿透，不透明壁纸展开态分离 shapes 与 interactiveShapes 避免点背景触发置顶；Esc 改为退出宿主置顶/覆盖态而不再收起骰子",
+    "场景背景改用 WebP 内联并补齐场景令牌样式，显著缩减 srcDoc 体积"
   ],
   "artifacts": []
 }

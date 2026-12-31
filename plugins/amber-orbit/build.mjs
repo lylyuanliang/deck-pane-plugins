@@ -18,9 +18,9 @@ read(theme.css);
 const scripts = ['geometry', 'navigation', 'scene', 'bridge', 'library', 'controls', 'thumbnails', 'views', 'slot-height', 'atlas', 'drag', 'organizer', 'scenes', 'palettes', 'orbital-models', 'story-models', 'model-stage', 'settings', 'engines', 'search', 'dock-editor', 'boot'].map(name => read('src/' + name + '.js'));
 const code = "(() => {\n'use strict';\n" + scripts.join('\n') + '\n})();';
 new Script(code);
-// 小预览与整屏背景分开，打开设置时无需同时解码三张大图。
+// 小预览与整屏背景分开且改用 WebP 内联，打开设置时无需同时解码三张大图，同时显著缩减 srcDoc 体积。
 const artwork = ['neon','candy','alpine'].map(id => {
-  const url = suffix => 'url("data:image/jpeg;base64,' + readFileSync(new URL('src/art/' + id + suffix + '.jpg', import.meta.url)).toString('base64') + '")';
+  const url = suffix => 'url("data:image/webp;base64,' + readFileSync(new URL('src/art/' + id + suffix + '.webp', import.meta.url)).toString('base64') + '")';
   return '#orbital-dice[data-palette="' + id + '"] .landscape{background-image:' + url('') + '}\n'
     + '#orbital-dice .sceneChoices [data-id="' + id + '"] i{background-image:' + url('-small') + '}';
 }).join('\n');

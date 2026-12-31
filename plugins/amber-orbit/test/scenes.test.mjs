@@ -33,9 +33,9 @@ test('场景资源完整，材质与外圈独立，原生图标不参与换色',
  assert.equal(Object.keys(palettes).length,9);
  for(const id of Object.keys(scenes)){
   for(const suffix of ['','-small']){
-   const jpg=readFileSync(new URL('../src/art/'+id+suffix+'.jpg',import.meta.url));
-   assert.equal(jpg.readUInt16BE(),0xffd8);
-   assert.equal(jpg.readUInt16BE(jpg.length-2),0xffd9);
+   const webp=readFileSync(new URL('../src/art/'+id+suffix+'.webp',import.meta.url));
+   assert.equal(webp.subarray(0,4).toString('ascii'),'RIFF');
+   assert.equal(webp.subarray(8,12).toString('ascii'),'WEBP');
   }
   applyPalette(id);
   for(const [key,color] of props){

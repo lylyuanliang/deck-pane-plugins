@@ -16,6 +16,7 @@ function normalizePreferences(input, count) {
   };
 }
 function desktopKind(t) {
+  if (t.system || isSystemIconPath(t.path)) return 'app';
   if (t.folder) return 'folder';
   if (/\.(exe|lnk)$/i.test(t.path)) return 'app';
   if (/\.(png|jpe?g|bmp|gif|webp|avif|tiff?)$/i.test(t.path)) return 'image';
@@ -30,7 +31,11 @@ function ruleTarget(t,prefs) {
 
 function desktopEntry(t) {
   if (!t || typeof t.path !== 'string' || t.kind==='url') return null;
-  // 忽略下载中的碎片和宿主不允许启动的脚本，虚拟系统项由 entry 拦截。
+  // 受信任的系统虚拟图标（此电脑、回收站等）交由 entry() 按白名单放行。
+  if (t.scope==='system' || isSystemIconPath(t.path)) {
+    return entry(t.name, t.path, false);
+  }
+  // 忽略下载中的碎片和宿主不允许启动的脚本。
   if (t.kind!=='folder' && /\.(tmp|part|crdownload|download|partial|url|scf|msi|hta|ws[cfh]|psm1|psd1|jse|vbe|sh|bash|pyw?|rb|pl|scr|pif|msp|cpl|reg|inf|application|appref-ms|jar)$/i.test(t.path)) return null;
   return entry(t.name,t.path,t.kind==='folder');
 }

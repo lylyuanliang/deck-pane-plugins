@@ -30,8 +30,35 @@ const unique = items => [...new Map(items.map(item => [idOf(item), item])).value
 function fresh() {
   return groups.map(([name]) => ({name, rows: [{title: name, items: []}]}));
 }
+// 与宿主 WINDOWS_DESKTOP_SYSTEM_ICONS 严格一致的受信任桌面系统图标 CLSID 白名单
+const systemIconClsids = new Set([
+  '{20D04FE0-3AEA-1069-A2D8-08002B30309D}',
+  '{59031A47-3F72-44A7-89C5-5595FE6B30EE}',
+  '{645FF040-5081-101B-9F08-00AA002F954E}',
+  '{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}',
+  '{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}',
+]);
+function isSystemIconPath(path) {
+  if (typeof path !== 'string') return false;
+  const trimmed = path.trim();
+  const lower = trimmed.toLowerCase();
+  const clsid = lower.startsWith('shell:::')
+    ? trimmed.slice(8)
+    : trimmed.startsWith('::')
+      ? trimmed.slice(2)
+      : '';
+  return !!clsid && systemIconClsids.has(clsid.toUpperCase());
+}
+function isSystemEntry(item) {
+  return !!item && !item.cardId && (item.system === true || isSystemIconPath(item.path));
+}
 function entry(name, path, folder = false) {
-  if (typeof path !== 'string' || !/^[a-z]:[\\/]/i.test(path) || /[\x00-\x1f"<>|*?]/.test(path)) return null;
+  if (typeof path !== 'string') return null;
+  if (isSystemIconPath(path)) {
+    const label = typeof name === 'string' && name.trim() ? name.trim() : '系统图标';
+    return {name: label.slice(0, 80), path: path.trim(), folder: false, system: true};
+  }
+  if (!/^[a-z]:[\\/]/i.test(path) || /[\x00-\x1f"<>|*?]/.test(path)) return null;
   if (!folder && /\.(ps1|cmd|bat|vbs|js|wsf|com)$/i.test(path)) return null;
   const leaf = path.split(/[\\/]/).pop() || path;
   const label = typeof name === 'string' && name.trim() ? name.trim() : leaf;

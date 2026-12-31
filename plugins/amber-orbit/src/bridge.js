@@ -97,31 +97,110 @@ window.addEventListener('message', event => {
     if (isWorkspaceSearchOpen()) requestFileSearch({refreshOnly:true});
     return;
   }
+  if (msg.type === 'td-host-event' && msg.pluginId === pluginId &&
+      msg.event === 'workspace.overlayChanged') {
+    const mode = msg.payload?.mode;
+    if (mode === 'none' || mode === 'manual' || mode === 'cardPeek') {
+      hostOverlayMode = mode;
+    }
+    return;
+  }
+  if (msg.type === 'td-host-event' && msg.pluginId === pluginId &&
+      msg.event === 'desktop.iconsVisibilityChanged' && started) {
+    if (typeof msg.payload?.visible === 'boolean') {
+      desktopIconsVisible = msg.payload.visible;
+      if (typeof syncDesktopIconsToggle === 'function') {
+        syncDesktopIconsToggle(desktopIconsVisible);
+      }
+    }
+    return;
+  }
   if (msg.type === 'td-rpc-response' && msg.pluginId === pluginId) {
     pending.get(msg.reqId)?.(msg);
   }
 });
 
+let hostOverlayMode = 'none';
+let desktopIconsVisible = null;
 let reporting = 0;
+function pushVisibleRect(list, el, hostRect, radius) {
+  if (!el) return;
+  const cs = getComputedStyle(el);
+  if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return;
+  const b = el.getBoundingClientRect();
+  if (!b.width || !b.height) return;
+  const x = Math.max(0, b.left - hostRect.left);
+  const y = Math.max(0, b.top - hostRect.top);
+  const width = Math.min(hostRect.width - x, b.right - hostRect.left - x);
+  const height = Math.min(hostRect.height - y, b.bottom - hostRect.top - y);
+  if (width < 2 || height < 2) return;
+  if (radius > 0) list.push({ kind: 'roundedRect', x, y, width, height, radius: Math.min(radius, Math.min(width, height) / 2) });
+  else list.push({ kind: 'rect', x, y, width, height });
+}
+function collectInteractiveShapes(hostRect) {
+  const shapes = [];
+  const searchOpenNow = typeof isWorkspaceSearchOpen === 'function' && isWorkspaceSearchOpen();
+  const dockEditorOpenNow = typeof isDockEditorOpen === 'function' && isDockEditorOpen();
+  const modalOpenNow = Boolean(
+    (typeof settingsDialog !== 'undefined' && settingsDialog?.open) ||
+    (typeof confirmDialog !== 'undefined' && confirmDialog?.open)
+  );
+  // 全屏模态/搜索/Dock 编辑态需要完整接管点击。
+  if (searchOpenNow || dockEditorOpenNow || modalOpenNow) {
+    return { fullModal: true, shapes: [{ kind: 'rect', x: 0, y: 0, width: hostRect.width, height: hostRect.height }] };
+  }
+  const dockRect = dock.getBoundingClientRect();
+  const dockRadius = parseFloat(getComputedStyle(dock).borderRadius) || 0;
+  if (opened) {
+    pushVisibleRect(shapes, q('.ops'), hostRect, 16);
+    if (expanded) {
+      pushVisibleRect(shapes, q('.indexCol'), hostRect, 16);
+      pushVisibleRect(shapes, q('.stack'), hostRect, 16);
+    } else {
+      pushVisibleRect(shapes, q('.orbit'), hostRect, 24);
+      pushVisibleRect(shapes, q('.choose'), hostRect, 18);
+      pushVisibleRect(shapes, q('.pane'), hostRect, 20);
+    }
+    if (typeof settingsMenu !== 'undefined' && settingsMenu && !settingsMenu.hidden) {
+      pushVisibleRect(shapes, settingsMenu, hostRect, 14);
+    }
+    if (typeof addMenu !== 'undefined' && addMenu && !addMenu.hidden) {
+      pushVisibleRect(shapes, addMenu, hostRect, 14);
+    }
+    if (typeof chooseMenu !== 'undefined' && chooseMenu && !chooseMenu.hidden) {
+      pushVisibleRect(shapes, chooseMenu, hostRect, 14);
+    }
+  }
+  pushVisibleRect(shapes, dock, hostRect, dockRadius);
+  if (!opened && dockRect.width && dockRect.height) {
+    for (const node of qa('.magnet, .summon svg')) {
+      const box = node.getBoundingClientRect();
+      if (box.y < dockRect.y || box.x < dockRect.x || box.right > dockRect.x + dockRect.width) {
+        pushVisibleRect(shapes, node, hostRect, 0);
+      }
+    }
+  }
+  return { fullModal: false, shapes };
+}
 function hitRegion() {
   if (parent === window || reporting || suspended) return;
   reporting = requestAnimationFrame(() => {
     reporting = 0;
-    const searchOpenNow = typeof isWorkspaceSearchOpen === 'function' && isWorkspaceSearchOpen();
-    const dockEditorOpenNow = typeof isDockEditorOpen === 'function' && isDockEditorOpen();
-    const { x, y, width, height } = (opened || searchOpenNow || dockEditorOpenNow ? host : dock).getBoundingClientRect();
-    if (!width || !height || suspended) return;
-    const radius = parseFloat(getComputedStyle(dock).borderRadius) || 0;
-    const shapes = [opened ? {kind:'rect',x,y,width,height} : {kind:'roundedRect',x,y,width,height,radius}];
-    if (!opened) {
-      for (const node of qa('.magnet, .summon svg')) {
-        const box = node.getBoundingClientRect();
-        if (box.y < y || box.x < x || box.right > x + width) {
-          shapes.push({kind:'rect',x:box.x,y:box.y,width:box.width,height:box.height});
-        }
-      }
-    }
-    rpc('hitRegion.setShapes', { shapes }).catch(() => showNote('桌面点击区域更新失败'));
+    const hostRect = host.getBoundingClientRect();
+    if (!hostRect.width || !hostRect.height || suspended) return;
+    const { fullModal, shapes: interactive } = collectInteractiveShapes(hostRect);
+    if (!interactive.length) return;
+    const isNativeBg = host.classList.contains('nativeBackground');
+    // 透明桌面背景与收起态严格只上报有效 UI 区域，空白处直接穿透至 Windows 桌面；
+    // 不透明壁纸展开态下仍用全屏 shapes 吸收点击（防误点背后隐藏图标），同时单独上报 interactiveShapes 避免点背景触发置顶。
+    const useSeparateInteractive = opened && !isNativeBg && !fullModal;
+    const shapes = useSeparateInteractive
+      ? [{ kind: 'rect', x: 0, y: 0, width: hostRect.width, height: hostRect.height }]
+      : interactive;
+    const payload = useSeparateInteractive
+      ? { shapes, interactiveShapes: interactive }
+      : { shapes };
+    rpc('hitRegion.setShapes', payload).catch(() => showNote('桌面点击区域更新失败'));
   });
 }
 
@@ -364,6 +443,11 @@ function handleWorkspaceContextMenuResult(payload) {
     return;
   }
   if (!ctx.item) return;
+  if (payload.action === 'open') {
+    pendingContextMenus.delete(payload.requestId);
+    void launch(ctx.item);
+    return;
+  }
   const targetKey = idOf(ctx.item);
   if (payload.action === 'delete') {
     pendingContextMenus.delete(payload.requestId);
@@ -484,22 +568,25 @@ document.addEventListener('contextmenu', e => {
   if (parent === window || suspended || moving) return;
   const entryBtn = target && target.closest ? target.closest('button.entry') : null;
   const meta = entryBtn ? entryMeta.get(entryBtn) : null;
-  if (meta && meta.item && typeof meta.item.path === 'string' && /^[a-z]:[\\/]/i.test(meta.item.path)) {
-    const requestId = 'ctx-' + (++menuSeq);
-    rememberContextMenu(requestId, meta);
-    if (expanded) mark(meta.spaceIndex);
-    void rpc('ui.contextMenu', {
-      kind: 'local-path',
-      requestId,
-      path: meta.item.path,
-      isDir: !!meta.item.folder,
-      title: meta.item.name,
-      x: e.clientX,
-      y: e.clientY,
-      shiftKey: !!e.shiftKey,
-      allowRemove: !readOnly,
-    }).catch(() => showNote('右键菜单不可用'));
-    return;
+  if (meta && meta.item && typeof meta.item.path === 'string') {
+    const sysEntry = isSystemEntry(meta.item);
+    if (sysEntry || /^[a-z]:[\\/]/i.test(meta.item.path)) {
+      const requestId = 'ctx-' + (++menuSeq);
+      rememberContextMenu(requestId, meta);
+      if (expanded) mark(meta.spaceIndex);
+      void rpc('ui.contextMenu', {
+        kind: 'local-path',
+        requestId,
+        path: meta.item.path,
+        isDir: !!meta.item.folder,
+        title: meta.item.name,
+        x: e.clientX,
+        y: e.clientY,
+        shiftKey: !!e.shiftKey,
+        allowRemove: !readOnly && !sysEntry,
+      }).catch(() => showNote('右键菜单不可用'));
+      return;
+    }
   }
   const actions = [
     { id: 'toggleAtlas', label: expanded ? '合并骰子' : '展开全部', icon: 'eye', primary: true },
