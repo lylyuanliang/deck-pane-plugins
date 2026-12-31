@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-31T03:50:54.596Z",
+  "generatedAt": "2026-12-31T10:44:25.717Z",
   "generator": "deck-pane-plugins",
   "tags": [
     {
@@ -167,7 +167,13 @@
           "pluginId": "custom.amber-orbit"
         }
       ],
-      "yanked": false
+      "yanked": false,
+      "downloads": {
+        "week": 731,
+        "month": 731,
+        "updatedAt": "2026-12-31T10:44:25.545Z",
+        "source": "npm"
+      }
     },
     {
       "name": "@deckpane/clipboard-toolkit",
