@@ -169,3 +169,75 @@
 [data-window="desktop"] [data-workspace-slot-id] [data-td-tile-subtitle] {
   opacity: 0.72;
 }
+
+/* 方案 B：槽位内卡片排版基准统一向工作区 14px * --td-font-scale 看齐（仅作用于工作区槽位，不影响经典桌面） */
+[data-window="desktop"] [data-workspace-slot-id] .mr-preview-card-body {
+  font-size: calc(14px * var(--td-font-scale, 1));
+  line-height: 1.45;
+}
+[data-window="desktop"] [data-workspace-slot-id] .mr-preview-card-body :is(input, textarea, select) {
+  font-size: calc(13.5px * var(--td-font-scale, 1));
+}
+[data-window="desktop"] [data-workspace-slot-id] .td-surface-tab,
+[data-window="desktop"] [data-workspace-slot-id] [data-td-chrome="action"] [data-testid^="workspace-slot-expand-"] {
+  font-size: calc(13px * var(--td-font-scale, 1));
+}
+[data-window="desktop"] [data-workspace-slot-id] .mr-preview-card-body :is(.text-xs, .text-\[0\.75rem\], .text-\[0\.71875rem\]) {
+  font-size: calc(13.5px * var(--td-font-scale, 1));
+  line-height: 1.42;
+}
+[data-window="desktop"] [data-workspace-slot-id] .mr-preview-card-body .text-\[0\.6875rem\] {
+  font-size: calc(13px * var(--td-font-scale, 1));
+  line-height: 1.4;
+}
+[data-window="desktop"] [data-workspace-slot-id] .mr-preview-card-body .text-\[0\.625rem\] {
+  font-size: calc(11.5px * var(--td-font-scale, 1));
+  line-height: 1.35;
+}
+/* 覆盖 EntryRow 行内 fontSize，使开发工具等容器卡条目字号与工作区 14px 条目视觉一致 */
+[data-window="desktop"] [data-workspace-slot-id] .td-metro-entry.flex-col {
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  gap: 8px;
+  padding: 10px 6px;
+}
+[data-window="desktop"] [data-workspace-slot-id] .td-metro-entry.flex-col > div:first-child {
+  position: relative;
+  justify-content: center;
+}
+[data-window="desktop"] [data-workspace-slot-id] .td-metro-entry.flex-col > div:first-child [data-td-tile-badge] {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+}
+[data-window="desktop"] [data-workspace-slot-id] .td-metro-entry.flex-col > span.font-semibold {
+  font-size: calc(14px * var(--td-font-scale, 1)) !important;
+  font-weight: 500;
+  line-height: 1.4;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+[data-window="desktop"] [data-workspace-slot-id] .td-metro-entry:not(.flex-col) span.font-semibold,
+[data-window="desktop"] [data-workspace-slot-id] .td-metro-tile span.font-semibold {
+  font-size: calc(14px * var(--td-font-scale, 1)) !important;
+  line-height: 1.38;
+}
+[data-window="desktop"] [data-workspace-slot-id] [data-td-tile-subtitle] {
+  font-size: calc(12px * var(--td-font-scale, 1)) !important;
+  line-height: 1.35;
+}
+[data-window="desktop"] [data-workspace-slot-id] [data-td-tile-badge],
+[data-window="desktop"] [data-workspace-slot-id] .td-metro-entry-badge,
+[data-window="desktop"] [data-workspace-slot-id] .td-metro-badge {
+  font-size: calc(10.5px * var(--td-font-scale, 1)) !important;
+}
+[data-window="desktop"] [data-workspace-slot-id] .td-metro-entry.flex-col .td-metro-entry-icon {
+  width: 40px !important;
+  height: 40px !important;
+}
+[data-window="desktop"] [data-workspace-slot-id] .td-metro-entry.flex-col .td-metro-entry-icon img {
+  width: 34px !important;
+  height: 34px !important;
+}
