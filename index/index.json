@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-31T03:15:05.736Z",
+  "generatedAt": "2026-12-31T03:18:43.766Z",
   "generator": "deck-pane-plugins",
   "tags": [
     {
@@ -104,8 +104,8 @@
         "en": "Amber Orbit"
       },
       "description": {
-        "zh": "八种导航模型、独立场景主题与常用软件 Dock",
-        "en": "Amber Orbit plugin for Deck Pane."
+        "zh": "将桌面升级为可旋转的立体多面工作区：内置 8 种导航模型、4 套昼夜场景主题、系统图标与桌面整理、常用软件 Dock 及本机搜索。",
+        "en": "Turns your desktop into an interactive 3D multi-face workspace with 8 navigation models, 4 scene themes, desktop organizer with system icons, quick dock, and local search."
       },
       "author": "Yule-Yonder",
       "maintainer": "lylyuanliang",
@@ -123,7 +123,12 @@
         "deckpane"
       ],
       "icon": "icon.png",
-      "screenshots": [],
+      "screenshots": [
+        "screenshots/card.png",
+        "screenshots/atlas.png",
+        "screenshots/alpine.png",
+        "screenshots/neon.png"
+      ],
       "capabilities": [
         "theme"
       ],
@@ -414,20 +419,8 @@
       },
       "hasBusContract": true,
       "hostRequires": ">=2.0.0",
-      "defaultVersion": "1.1.1",
+      "defaultVersion": "1.1.0",
       "versions": [
-        {
-          "version": "1.1.1",
-          "publishedAt": "2026-12-30T11:55:13.598Z",
-          "integrity": "sha512-v3rkIdzCRTadQLgNPC3fqRXlHlSLR+WQG8OvTFfb3JZtxcsLAmUDmET9AhIeld2tRB0z26SeHpChEUEl0Gsdow==",
-          "tarball": "https://registry.npmjs.org/@deckpane/pixel-buddy/-/pixel-buddy-1.1.1.tgz",
-          "deprecated": false,
-          "permissions": [
-            "bus.publish",
-            "system.stats"
-          ],
-          "pluginId": "custom.pixel-buddy"
-        },
         {
           "version": "1.1.0",
           "publishedAt": "2026-12-21T08:04:50.010Z",
@@ -496,21 +489,8 @@
       },
       "hasBusContract": true,
       "hostRequires": ">=2.2.0",
-      "defaultVersion": "2.0.2",
+      "defaultVersion": "2.0.1",
       "versions": [
-        {
-          "version": "2.0.2",
-          "publishedAt": "2026-12-30T11:53:32.610Z",
-          "integrity": "sha512-gB+tIByMFhcxNGZDZaEcGFal0g2oJTOM/TisSRaG4lT7GMsUwGVMamP4o8hgNC+hrCsZEzcdSVVF5uyovuVbrA==",
-          "tarball": "https://registry.npmjs.org/@deckpane/plugin-clipboard/-/plugin-clipboard-2.0.2.tgz",
-          "deprecated": false,
-          "permissions": [
-            "clipboard.read",
-            "clipboard.write",
-            "url.open"
-          ],
-          "pluginId": "builtin.clipboard"
-        },
         {
           "version": "2.0.1",
           "publishedAt": "2026-12-29T06:59:08.396Z",
