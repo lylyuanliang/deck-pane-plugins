@@ -7,8 +7,8 @@
     "en": "Amber Orbit"
   },
   "description": {
-    "zh": "八种导航模型、独立场景主题与常用软件 Dock",
-    "en": "Amber Orbit plugin for Deck Pane."
+    "zh": "将桌面升级为可旋转的立体多面工作区：内置 8 种导航模型、4 套昼夜场景主题、系统图标与桌面整理、常用软件 Dock 及本机搜索。",
+    "en": "Turns your desktop into an interactive 3D multi-face workspace with 8 navigation models, 4 scene themes, desktop organizer with system icons, quick dock, and local search."
   },
   "tags": [
     "theme"
@@ -24,5 +24,11 @@
   "license": "MIT",
   "author": "Yule-Yonder",
   "approvedFrom": "1.2.0",
-  "updatePolicy": "auto-patch"
+  "updatePolicy": "auto-patch",
+  "screenshots": [
+    "screenshots/card.png",
+    "screenshots/atlas.png",
+    "screenshots/alpine.png",
+    "screenshots/neon.png"
+  ]
 }
