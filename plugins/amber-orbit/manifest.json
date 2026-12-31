@@ -8,6 +8,7 @@
   "permissions": [
     "fs.read",
     "shell.launch",
+    "desktop.icons",
     "workspace.read",
     "workspace.write"
   ],

@@ -263,7 +263,7 @@ function choose(i, kind = 'turn', speed = [0, 0]) {
  selectUnified(i, kind, speed);
 }
 const addWrap=q('.addWrap'),addMenu=q('.addMenu'),menuNewZone=q('.menuNewZone'),menuOpenGallery=q('.menuOpenGallery');
-const closeAddMenu=()=>{if(addMenu){addMenu.hidden=true;q('.newFace').setAttribute('aria-expanded','false');reportSlots()}};
+const closeAddMenu=()=>{if(addMenu){addMenu.hidden=true;q('.newFace').setAttribute('aria-expanded','false');hitRegion();reportSlots()}};
 const createSpace=()=>{
  closeAddMenu();
  if(spaces.length>=20)return showNote('已达 20 个整理分区上限');
@@ -293,6 +293,7 @@ q('.newFace').onclick=e=>{
  if(!open && typeof closeDockEditor==='function')closeDockEditor();
  addMenu.hidden=open;
  q('.newFace').setAttribute('aria-expanded',String(!open));
+ hitRegion();
  reportSlots();
  if(!open && menuNewZone){
   menuNewZone.disabled=spaces.length>=20;
@@ -327,6 +328,7 @@ function askConfirm(title, desc, okLabel = '确认删除') {
  return new Promise(resolve => {
   confirmResolver = resolve;
   confirmDialog.showModal();
+  hitRegion();
   reportSlots();
   confirmDialog.querySelector('.confirmOk').focus();
  });
@@ -335,6 +337,7 @@ function settleConfirm(accepted) {
  const done = confirmResolver;
  confirmResolver = null;
  if (confirmDialog.open) confirmDialog.close();
+ hitRegion();
  reportSlots();
  if (done) done(accepted);
 }
@@ -447,6 +450,7 @@ function closeChooseMenu() {
  chooseMenu.hidden = true;
  chooseMenu.classList.remove('dropUp');
  chooseBtn?.setAttribute('aria-expanded', 'false');
+ hitRegion();
 }
 function syncChooserActive() {
  if (!chooseBtn || !chooseMenu) return;
@@ -531,6 +535,7 @@ function toggleChooseMenu() {
  chooseMenu.style.maxHeight = Math.round(avail) + 'px';
  chooseMenu.hidden = false;
  chooseBtn.setAttribute('aria-expanded', 'true');
+ hitRegion();
  const currentOpt = chooseMenu.querySelector('.chooseOption.current');
  if (currentOpt) currentOpt.scrollIntoView({ block: 'nearest' });
 }
@@ -635,7 +640,15 @@ function openScene(){
 function hideScene(){
  flushSelection();
  stop();opened=false;drag=null;busy=false;
+ if (typeof closeSettingsMenu === 'function') closeSettingsMenu();
+ if (typeof closeAddMenu === 'function') closeAddMenu();
  closeChooseMenu?.();
+ if (typeof isWorkspaceSearchOpen === 'function' && isWorkspaceSearchOpen() && typeof closeWorkspaceSearch === 'function') {
+  closeWorkspaceSearch();
+ }
+ if (typeof isDockEditorOpen === 'function' && isDockEditorOpen() && typeof closeDockEditor === 'function') {
+  closeDockEditor();
+ }
   host.classList.add('folded');q('header').inert=true;hitRegion();reportSlots();
  q('.layout').inert=true;
  summon.setAttribute('aria-expanded','false');modelLabel();
@@ -656,7 +669,7 @@ q('.replay').onclick=openScene;
 function handleSceneKeys(e){
  if(!editor.hidden){ if(e.key==='Escape')drawPanel();return }
  if(e.target.closest('select,input,form'))return;
- if(e.key==='Escape'&&opened){hideScene();summon.focus({preventScroll:true})}
+ // Esc 不触发收起骰子（仅点击 Dock 骰子图标才收起）；置顶/覆盖态退出统一由 window 监听处理。
  if(opened&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();selectUnified(activeFaceIndex()+(e.key==='ArrowLeft'?-1:1))}
 };
 let apps = [];

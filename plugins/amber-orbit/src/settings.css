@@ -16,6 +16,7 @@
 #orbital-dice .swatch[aria-pressed=true]:after{content:"✓";margin-left:auto}
 #orbital-dice .swatch i{width:21px;height:21px;border-radius:50%}
 #orbital-dice .prefToggle{margin-top:20px;padding-top:19px;border-top:1px solid var(--rim);font-weight:600;cursor:pointer}
+#orbital-dice .prefToggle.desktopIconsRow{margin-top:8px;padding-top:8px;border-top:none;font-weight:500;font-size:13px}
 #orbital-dice .settings input[type=checkbox]{position:relative;width:42px;height:24px;background:color-mix(in srgb,var(--pale2) 14%,transparent);border:1.5px solid color-mix(in srgb,var(--pale2) 55%,transparent);border-radius:999px;cursor:pointer;margin:0;padding:2px;flex:none;transition:background .16s,border-color .16s}
 #orbital-dice .settings input[type=checkbox]:before{display:block;content:"";background:var(--pale2);width:17px;height:17px;border-radius:50%;transition:transform .16s,background .16s,box-shadow .16s}
 #orbital-dice .settings input[type=checkbox]:checked{background:var(--td-accent);border-color:var(--td-accent)}
